@@ -1,0 +1,287 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-07",
+  "note": "台灣／中文 maimai DX 社群常用歌曲別名與譜面標籤內建資料庫，可與線上 DXRating 標籤及個人自訂標籤合併使用。",
+  "songs": {
+    "PANDORA PARADOXXX": {
+      "aliases": ["潘朵拉", "白潘", "紫潘", "潘", "PPX"],
+      "chartTags": {
+        "std::expert": ["魔王前菜", "體力譜", "交互"],
+        "std::master": ["紫潘", "底力", "發狂", "高密度", "魔王曲"],
+        "std::remaster": ["白潘", "超級魔王", "體力譜", "發狂", "交互", "15等"]
+      }
+    },
+    "QZKago Requiem": {
+      "aliases": ["茄子", "白茄子", "紫茄子", "QZ", "安魂曲"],
+      "chartTags": {
+        "std::master": ["高速", "交互", "散打", "體力譜"],
+        "std::remaster": ["白茄子", "超高速", "體力譜", "發狂", "交互"]
+      }
+    },
+    "the EmpErroR": {
+      "aliases": ["皇帝", "大帝", "白皇帝", "Emperor"],
+      "chartTags": {
+        "std::master": ["高速", "交互", "散打"],
+        "std::remaster": ["白皇帝", "高速", "發狂", "體力譜"]
+      }
+    },
+    "系ぎて": {
+      "aliases": ["系", "繫", "白系", "紫系", "Tsunagite"],
+      "chartTags": {
+        "dx::expert": ["綜合力", "底力"],
+        "dx::master": ["紫系", "技術譜", "底力", "綜合力", "魔王曲"],
+        "dx::remaster": ["白系", "15等", "魔王曲", "綜合力", "高密度"]
+      }
+    },
+    "raputa": {
+      "aliases": ["拉普達", "拉普塔", "天空之城"],
+      "chartTags": {
+        "dx::master": ["綜合力", "高速", "底力", "體力譜", "魔王曲"]
+      }
+    },
+    "Latent Kingdom": {
+      "aliases": ["潛在王國", "王國", "LK"],
+      "chartTags": {
+        "dx::master": ["高速", "體力譜", "交互", "底力"]
+      }
+    },
+    "封焔の135秒": {
+      "aliases": ["135秒", "封焰", "135"],
+      "chartTags": {
+        "dx::master": ["高速", "散打", "交互", "體力譜"]
+      }
+    },
+    "SOLIPS": {
+      "aliases": ["唯我論", "S曲", "solips"],
+      "chartTags": {
+        "dx::master": ["技術譜", "一筆劃", "星星", "位移", "魔王曲"]
+      }
+    },
+    "sølips": {
+      "aliases": ["唯我論", "S曲", "solips"],
+      "chartTags": {
+        "dx::master": ["技術譜", "一筆劃", "星星", "位移", "魔王曲"]
+      }
+    },
+    "Metamorphosism": {
+      "aliases": ["蛻變", "變形記", "變態"],
+      "chartTags": {
+        "dx::master": ["技術譜", "位移", "星星", "綜合力"]
+      }
+    },
+    "TEmPTaTiON": {
+      "aliases": ["誘惑", "Temptation"],
+      "chartTags": {
+        "dx::master": ["散打", "體力譜", "綜合力"]
+      }
+    },
+    "Valsqotch": {
+      "aliases": ["華爾茲", "V曲"],
+      "chartTags": {
+        "dx::master": ["星星", "技術譜", "綜合力"]
+      }
+    },
+    "Regulus": {
+      "aliases": ["軒轅十四", "雷古勒斯", "獅子座"],
+      "chartTags": {
+        "dx::master": ["交互", "底力", "高密度"]
+      }
+    },
+    "Sage": {
+      "aliases": ["賢者", "鼠尾草"],
+      "chartTags": {
+        "dx::master": ["高速", "體力譜", "交互"]
+      }
+    },
+    "World Vanquisher": {
+      "aliases": ["世界征服者", "征世", "WV"],
+      "chartTags": {
+        "std::master": ["底力", "散打", "推分曲"]
+      }
+    },
+    "TiamaT:F minor": {
+      "aliases": ["提亞馬特", "Tiamat", "TFM"],
+      "chartTags": {
+        "dx::master": ["交互", "高速", "底力"]
+      }
+    },
+    "Glorious Crown": {
+      "aliases": ["榮耀王冠", "王冠", "GC"],
+      "chartTags": {
+        "std::master": ["高速", "體力譜", "底力"],
+        "std::remaster": ["白王冠", "高速", "發狂", "體力譜"]
+      }
+    },
+    "Oshama Scramble!": {
+      "aliases": ["歐夏瑪", "牛奶", "Oshama"],
+      "chartTags": {
+        "std::master": ["拍點", "技術譜", "節奏難", "星星"],
+        "dx::master": ["星星", "觸控", "技術譜"]
+      }
+    },
+    "Garakuta Doll Play": {
+      "aliases": ["人偶", "廢品人偶", "娃娃", "GDP"],
+      "chartTags": {
+        "std::master": ["高速", "旋轉", "體力譜"],
+        "std::remaster": ["白人偶", "高速", "旋轉", "體力譜"]
+      }
+    },
+    "Caliburne ～Story of the Legendary sword～": {
+      "aliases": ["聖劍", "石中劍", "咖哩棒"],
+      "chartTags": {
+        "std::master": ["交互", "底力", "經典曲"]
+      }
+    },
+    "Excalibur ～Revived resolution～": {
+      "aliases": ["王者之劍", "咖哩棒2", "Excalibur"],
+      "chartTags": {
+        "std::master": ["交互", "散打", "底力"]
+      }
+    },
+    "OUR WRENALLY": {
+      "aliases": ["OW", "我們的"],
+      "chartTags": {
+        "std::master": ["技術譜", "星星", "拍點"]
+      }
+    },
+    "VERTeX": {
+      "aliases": ["頂點", "Vertex"],
+      "chartTags": {
+        "std::master": ["交互", "旋轉", "底力"]
+      }
+    },
+    "Axeria": {
+      "aliases": ["阿克塞莉亞", "推分神器"],
+      "chartTags": {
+        "std::master": ["推分曲", "星星", "入門14"]
+      }
+    },
+    "Amazing Mighty!!!!": {
+      "aliases": ["AM", "阿美", "超強"],
+      "chartTags": {
+        "std::master": ["高速", "體力譜", "交互"]
+      }
+    },
+    "BREaK! BREaK! BREaK!": {
+      "aliases": ["BBB", "絕讚曲", "Break"],
+      "chartTags": {
+        "dx::master": ["多絕讚", "體力譜", "高速"]
+      }
+    },
+    "VIIIbit Explorer": {
+      "aliases": ["8bit", "8位元", "勇者"],
+      "chartTags": {
+        "dx::master": ["星星", "綜合力", "推分曲"]
+      }
+    },
+    "躯樹の墓守": {
+      "aliases": ["墓守", "軀樹", "守墓人"],
+      "chartTags": {
+        "dx::master": ["綜合力", "魔王曲", "底力", "技術譜"]
+      }
+    },
+    "Calamity Fortune": {
+      "aliases": ["災厄命運", "CF"],
+      "chartTags": {
+        "std::master": ["高速", "旋轉", "體力譜"]
+      }
+    },
+    "ナイト・オブ・ナイツ": {
+      "aliases": ["夜之騎士", "開花", "Night of Knights", "咲夜"],
+      "chartTags": {
+        "std::master": ["交互", "散打", "經典曲", "推分曲"],
+        "dx::master": ["交互", "觸控", "推分曲"]
+      }
+    },
+    "初音ミクの激唱": {
+      "aliases": ["激唱", "初音激唱"],
+      "chartTags": {
+        "std::master": ["縱連", "交互", "體力譜"]
+      }
+    },
+    "千本桜": {
+      "aliases": ["千本櫻", "千本"],
+      "chartTags": {
+        "std::master": ["經典曲", "入門", "推分曲"]
+      }
+    },
+    "FREEDOM DiVE (tpz Overcute Remix)": {
+      "aliases": ["FD", "自由潛水", "Freedom Dive"],
+      "chartTags": {
+        "dx::master": ["高速", "交互", "體力譜"]
+      }
+    },
+    "Halcyon": {
+      "aliases": ["翠鳥", "冰鳥"],
+      "chartTags": {
+        "dx::master": ["底力", "交互", "經典曲"]
+      }
+    },
+    "Altale": {
+      "aliases": ["阿爾泰爾", "低速神曲"],
+      "chartTags": {
+        "dx::master": ["低速", "拍點", "技術譜", "星星"]
+      }
+    },
+    "Credits": {
+      "aliases": ["片尾曲", "製作人員名單"],
+      "chartTags": {
+        "dx::master": ["變速", "拍點", "技術譜"]
+      }
+    },
+    "うっせぇわ": {
+      "aliases": ["吵死了", "煩死了", "Ado"],
+      "chartTags": {
+        "dx::master": ["拍點", "流行曲", "推分曲"]
+      }
+    },
+    "アイドル": {
+      "aliases": ["偶像", "IDOL", "我推", "YOASOBI"],
+      "chartTags": {
+        "dx::master": ["流行曲", "星星", "觸控", "推分曲"]
+      }
+    },
+    "7 Wonders": {
+      "aliases": ["七大奇蹟", "7W"],
+      "chartTags": {
+        "dx::master": ["綜合力", "魔王曲", "底力"]
+      }
+    },
+    "Xaleid◆scopiX": {
+      "aliases": ["萬花筒", "萬花", "紫萬花筒", "Kaleidoscope"],
+      "chartTags": {
+        "dx::master": ["魔王曲", "綜合力", "技術譜", "高密度"]
+      }
+    },
+    "INTERNET OVERDOSE": {
+      "aliases": ["網路過量", "主播女孩", "超天醬"],
+      "chartTags": {
+        "dx::master": ["流行曲", "推分曲", "觸控"]
+      }
+    },
+    "Re：End of a Dream": {
+      "aliases": ["夢終", "夢之終結", "RED"],
+      "chartTags": {
+        "dx::master": ["高速", "體力譜", "交互", "底力"]
+      }
+    },
+    "エンドマークに希望と涙を添えて": {
+      "aliases": ["終止符", "Endmark", "希望與淚水"],
+      "chartTags": {
+        "std::master": ["高速", "體力譜", "交互"]
+      }
+    },
+    "怒槌": {
+      "aliases": ["怒鎚", "Ikazuchi"],
+      "chartTags": {
+        "std::master": ["高速", "體力譜", "散打", "底力"]
+      }
+    },
+    "PRiSM Signal": {
+      "aliases": ["稜鏡訊號", "備援範例曲"],
+      "chartTags": {
+        "dx::master": ["現行版範例", "底力", "推分曲"]
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# 作業系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# 個人本機測試檔（不更動本機檔案，僅排除不上傳公開頁面）
+test.html

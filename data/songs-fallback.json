@@ -1,0 +1,3197 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "local-fallback",
+  "updatedAt": "2026-12-07",
+  "versions": [
+    {
+      "version": "maimai"
+    },
+    {
+      "version": "maimai PLUS"
+    },
+    {
+      "version": "GreeN"
+    },
+    {
+      "version": "GreeN PLUS"
+    },
+    {
+      "version": "ORANGE"
+    },
+    {
+      "version": "ORANGE PLUS"
+    },
+    {
+      "version": "PiNK"
+    },
+    {
+      "version": "PiNK PLUS"
+    },
+    {
+      "version": "MURASAKi"
+    },
+    {
+      "version": "MURASAKi PLUS"
+    },
+    {
+      "version": "MiLK"
+    },
+    {
+      "version": "MiLK PLUS"
+    },
+    {
+      "version": "FiNALE"
+    },
+    {
+      "version": "maimaiでらっくす"
+    },
+    {
+      "version": "maimaiでらっくす PLUS"
+    },
+    {
+      "version": "Splash"
+    },
+    {
+      "version": "Splash PLUS"
+    },
+    {
+      "version": "UNiVERSE"
+    },
+    {
+      "version": "UNiVERSE PLUS"
+    },
+    {
+      "version": "FESTiVAL"
+    },
+    {
+      "version": "FESTiVAL PLUS"
+    },
+    {
+      "version": "BUDDiES"
+    },
+    {
+      "version": "BUDDiES PLUS"
+    },
+    {
+      "version": "PRiSM"
+    },
+    {
+      "version": "PRiSM PLUS"
+    },
+    {
+      "version": "CiRCLE"
+    }
+  ],
+  "songs": [
+    {
+      "songId": "PANDORA PARADOXXX",
+      "title": "PANDORA PARADOXXX",
+      "artist": "削除",
+      "category": "maimai",
+      "version": "FiNALE",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.7,
+          "version": "FiNALE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 658,
+            "hold": 25,
+            "slide": 40,
+            "touch": 0,
+            "break": 10,
+            "total": 733
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.9,
+          "version": "FiNALE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 746,
+            "hold": 36,
+            "slide": 57,
+            "touch": 0,
+            "break": 17,
+            "total": 856
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "remaster",
+          "level": "15",
+          "internalLevelValue": 15,
+          "version": "FiNALE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 782,
+            "hold": 47,
+            "slide": 74,
+            "touch": 0,
+            "break": 24,
+            "total": 927
+          }
+        }
+      ],
+      "bpm": 150
+    },
+    {
+      "songId": "QZKago Requiem",
+      "title": "QZKago Requiem",
+      "artist": "t+pazolite",
+      "category": "maimai",
+      "version": "MiLK PLUS",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.6,
+          "version": "MiLK PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 672,
+            "hold": 32,
+            "slide": 53,
+            "touch": 0,
+            "break": 15,
+            "total": 772
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.7,
+          "version": "MiLK PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 756,
+            "hold": 43,
+            "slide": 70,
+            "touch": 0,
+            "break": 22,
+            "total": 891
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "remaster",
+          "level": "14+",
+          "internalLevelValue": 14.9,
+          "version": "MiLK PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 796,
+            "hold": 54,
+            "slide": 87,
+            "touch": 0,
+            "break": 29,
+            "total": 966
+          }
+        }
+      ],
+      "bpm": 257
+    },
+    {
+      "songId": "the EmpErroR",
+      "title": "the EmpErroR",
+      "artist": "sasakure.UK",
+      "category": "maimai",
+      "version": "FiNALE",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.6,
+          "version": "FiNALE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 691,
+            "hold": 39,
+            "slide": 66,
+            "touch": 0,
+            "break": 20,
+            "total": 816
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.7,
+          "version": "FiNALE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 775,
+            "hold": 50,
+            "slide": 83,
+            "touch": 0,
+            "break": 27,
+            "total": 935
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "remaster",
+          "level": "14+",
+          "internalLevelValue": 14.9,
+          "version": "FiNALE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 815,
+            "hold": 61,
+            "slide": 100,
+            "touch": 0,
+            "break": 34,
+            "total": 1010
+          }
+        }
+      ],
+      "bpm": 206
+    },
+    {
+      "songId": "系ぎて",
+      "title": "系ぎて",
+      "artist": "rintaro soma",
+      "category": "maimai",
+      "version": "BUDDiES",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.8,
+          "version": "BUDDiES",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 719,
+            "hold": 46,
+            "slide": 79,
+            "touch": 45,
+            "break": 25,
+            "total": 914
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.9,
+          "version": "BUDDiES",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 803,
+            "hold": 57,
+            "slide": 96,
+            "touch": 50,
+            "break": 32,
+            "total": 1038
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "remaster",
+          "level": "15",
+          "internalLevelValue": 15,
+          "version": "BUDDiES",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 839,
+            "hold": 68,
+            "slide": 113,
+            "touch": 55,
+            "break": 39,
+            "total": 1114
+          }
+        }
+      ],
+      "bpm": 160
+    },
+    {
+      "songId": "raputa",
+      "title": "raputa",
+      "artist": "sasakure.UK × TJ.hangneil",
+      "category": "maimai",
+      "version": "BUDDiES PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.7,
+          "version": "BUDDiES PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 734,
+            "hold": 53,
+            "slide": 92,
+            "touch": 54,
+            "break": 30,
+            "total": 963
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.9,
+          "version": "BUDDiES PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 822,
+            "hold": 64,
+            "slide": 109,
+            "touch": 59,
+            "break": 37,
+            "total": 1091
+          }
+        }
+      ],
+      "bpm": 200
+    },
+    {
+      "songId": "Latent Kingdom",
+      "title": "Latent Kingdom",
+      "artist": "Laur vs. 影虎。",
+      "category": "maimai",
+      "version": "FESTiVAL PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.7,
+          "version": "FESTiVAL PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 753,
+            "hold": 60,
+            "slide": 105,
+            "touch": 63,
+            "break": 35,
+            "total": 1016
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.8,
+          "version": "FESTiVAL PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 836,
+            "hold": 71,
+            "slide": 122,
+            "touch": 68,
+            "break": 42,
+            "total": 1139
+          }
+        }
+      ],
+      "bpm": 210
+    },
+    {
+      "songId": "封焔の135秒",
+      "title": "封焔の135秒",
+      "artist": "黒沢ダイスケ vs 穴山大輔",
+      "category": "maimai",
+      "version": "UNiVERSE PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.4,
+          "version": "UNiVERSE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 757,
+            "hold": 67,
+            "slide": 118,
+            "touch": 72,
+            "break": 40,
+            "total": 1054
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.8,
+          "version": "UNiVERSE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 715,
+            "hold": 78,
+            "slide": 50,
+            "touch": 22,
+            "break": 47,
+            "total": 912
+          }
+        }
+      ],
+      "bpm": 215
+    },
+    {
+      "songId": "SOLIPS",
+      "title": "SOLIPS",
+      "artist": "rintaro soma",
+      "category": "maimai",
+      "version": "UNiVERSE PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.6,
+          "version": "UNiVERSE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 786,
+            "hold": 74,
+            "slide": 46,
+            "touch": 26,
+            "break": 45,
+            "total": 977
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.9,
+          "version": "UNiVERSE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 739,
+            "hold": 25,
+            "slide": 63,
+            "touch": 31,
+            "break": 14,
+            "total": 872
+          }
+        }
+      ],
+      "bpm": 195
+    },
+    {
+      "songId": "Metamorphosism",
+      "title": "Metamorphosism",
+      "artist": "Morrigan feat.Lily",
+      "category": "maimai",
+      "version": "UNiVERSE",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.3,
+          "version": "UNiVERSE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 650,
+            "hold": 81,
+            "slide": 59,
+            "touch": 35,
+            "break": 12,
+            "total": 837
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.7,
+          "version": "UNiVERSE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 749,
+            "hold": 32,
+            "slide": 76,
+            "touch": 40,
+            "break": 19,
+            "total": 916
+          }
+        }
+      ],
+      "bpm": 190
+    },
+    {
+      "songId": "TEmPTaTiON",
+      "title": "TEmPTaTiON",
+      "artist": "かねこちはる",
+      "category": "maimai",
+      "version": "maimaiでらっくす",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.5,
+          "version": "maimaiでらっくす",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 679,
+            "hold": 28,
+            "slide": 72,
+            "touch": 44,
+            "break": 17,
+            "total": 840
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.7,
+          "version": "maimaiでらっくす",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 768,
+            "hold": 39,
+            "slide": 89,
+            "touch": 49,
+            "break": 24,
+            "total": 969
+          }
+        }
+      ],
+      "bpm": 170
+    },
+    {
+      "songId": "Valsqotch",
+      "title": "Valsqotch",
+      "artist": "DJ Genki vs Camellia",
+      "category": "maimai",
+      "version": "Splash PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.4,
+          "version": "Splash PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 693,
+            "hold": 35,
+            "slide": 85,
+            "touch": 53,
+            "break": 22,
+            "total": 888
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.8,
+          "version": "Splash PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 791,
+            "hold": 46,
+            "slide": 102,
+            "touch": 58,
+            "break": 29,
+            "total": 1026
+          }
+        }
+      ],
+      "bpm": 185
+    },
+    {
+      "songId": "Regulus",
+      "title": "Regulus",
+      "artist": "xi",
+      "category": "maimai",
+      "version": "Splash",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.2,
+          "version": "Splash",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 703,
+            "hold": 42,
+            "slide": 98,
+            "touch": 62,
+            "break": 27,
+            "total": 932
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.6,
+          "version": "Splash",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 801,
+            "hold": 53,
+            "slide": 115,
+            "touch": 67,
+            "break": 34,
+            "total": 1070
+          }
+        }
+      ],
+      "bpm": 196
+    },
+    {
+      "songId": "sølips",
+      "title": "sølips",
+      "artist": "rintaro soma",
+      "category": "maimai",
+      "version": "UNiVERSE PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.7,
+          "version": "UNiVERSE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 746,
+            "hold": 49,
+            "slide": 111,
+            "touch": 71,
+            "break": 32,
+            "total": 1009
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.9,
+          "version": "UNiVERSE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 834,
+            "hold": 60,
+            "slide": 43,
+            "touch": 21,
+            "break": 39,
+            "total": 997
+          }
+        }
+      ],
+      "bpm": 195
+    },
+    {
+      "songId": "Sage",
+      "title": "Sage",
+      "artist": "かめりあ",
+      "category": "オンゲキ＆CHUNITHM",
+      "version": "FESTiVAL",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.3,
+          "version": "FESTiVAL",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 745,
+            "hold": 56,
+            "slide": 124,
+            "touch": 25,
+            "break": 37,
+            "total": 987
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.7,
+          "version": "FESTiVAL",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 844,
+            "hold": 67,
+            "slide": 56,
+            "touch": 30,
+            "break": 44,
+            "total": 1041
+          }
+        }
+      ],
+      "bpm": 224
+    },
+    {
+      "songId": "World Vanquisher",
+      "title": "World Vanquisher",
+      "artist": "void (Mournfinale)",
+      "category": "オンゲキ＆CHUNITHM",
+      "version": "FiNALE",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.1,
+          "version": "FiNALE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 755,
+            "hold": 63,
+            "slide": 52,
+            "touch": 0,
+            "break": 42,
+            "total": 912
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.5,
+          "version": "FiNALE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 713,
+            "hold": 74,
+            "slide": 69,
+            "touch": 0,
+            "break": 11,
+            "total": 867
+          }
+        }
+      ],
+      "bpm": 170
+    },
+    {
+      "songId": "TiamaT:F minor",
+      "title": "TiamaT:F minor",
+      "artist": "Team Grimoire",
+      "category": "オンゲキ＆CHUNITHM",
+      "version": "maimaiでらっくす PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.2,
+          "version": "maimaiでらっくす PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 639,
+            "hold": 70,
+            "slide": 65,
+            "touch": 43,
+            "break": 47,
+            "total": 864
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.6,
+          "version": "maimaiでらっくす PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 737,
+            "hold": 81,
+            "slide": 82,
+            "touch": 48,
+            "break": 16,
+            "total": 964
+          }
+        }
+      ],
+      "bpm": 192
+    },
+    {
+      "songId": "Glorious Crown",
+      "title": "Glorious Crown",
+      "artist": "xi",
+      "category": "maimai",
+      "version": "PiNK PLUS",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13,
+          "version": "PiNK PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 648,
+            "hold": 77,
+            "slide": 78,
+            "touch": 0,
+            "break": 14,
+            "total": 817
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.4,
+          "version": "PiNK PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 746,
+            "hold": 28,
+            "slide": 95,
+            "touch": 0,
+            "break": 21,
+            "total": 890
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "remaster",
+          "level": "14+",
+          "internalLevelValue": 14.7,
+          "version": "BUDDiES",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 792,
+            "hold": 39,
+            "slide": 112,
+            "touch": 0,
+            "break": 28,
+            "total": 971
+          }
+        }
+      ],
+      "bpm": 225.5
+    },
+    {
+      "songId": "Oshama Scramble!",
+      "title": "Oshama Scramble!",
+      "artist": "t+pazolite",
+      "category": "maimai",
+      "version": "ORANGE",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "12",
+          "internalLevelValue": 12.2,
+          "version": "ORANGE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 629,
+            "hold": 84,
+            "slide": 91,
+            "touch": 0,
+            "break": 19,
+            "total": 823
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.9,
+          "version": "ORANGE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 741,
+            "hold": 35,
+            "slide": 108,
+            "touch": 0,
+            "break": 26,
+            "total": 910
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.2,
+          "version": "Splash",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 787,
+            "hold": 46,
+            "slide": 40,
+            "touch": 71,
+            "break": 33,
+            "total": 977
+          }
+        }
+      ],
+      "bpm": 190
+    },
+    {
+      "songId": "Garakuta Doll Play",
+      "title": "Garakuta Doll Play",
+      "artist": "t+pazolite",
+      "category": "maimai",
+      "version": "GreeN PLUS",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.7,
+          "version": "GreeN PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 672,
+            "hold": 31,
+            "slide": 104,
+            "touch": 0,
+            "break": 24,
+            "total": 831
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.3,
+          "version": "GreeN PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 779,
+            "hold": 42,
+            "slide": 121,
+            "touch": 0,
+            "break": 31,
+            "total": 973
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "remaster",
+          "level": "14+",
+          "internalLevelValue": 14.6,
+          "version": "MURASAKi",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 825,
+            "hold": 53,
+            "slide": 53,
+            "touch": 0,
+            "break": 38,
+            "total": 969
+          }
+        }
+      ],
+      "bpm": 256
+    },
+    {
+      "songId": "Caliburne ～Story of the Legendary sword～",
+      "title": "Caliburne ～Story of the Legendary sword～",
+      "artist": "Project Grimoire",
+      "category": "maimai",
+      "version": "ORANGE PLUS",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.8,
+          "version": "ORANGE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 695,
+            "hold": 38,
+            "slide": 117,
+            "touch": 0,
+            "break": 29,
+            "total": 879
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.4,
+          "version": "ORANGE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 803,
+            "hold": 49,
+            "slide": 49,
+            "touch": 0,
+            "break": 36,
+            "total": 937
+          }
+        }
+      ],
+      "bpm": 185
+    },
+    {
+      "songId": "OUR WRENALLY",
+      "title": "OUR WRENALLY",
+      "artist": "t+pazolite",
+      "category": "maimai",
+      "version": "MURASAKi PLUS",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.1,
+          "version": "MURASAKi PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 729,
+            "hold": 45,
+            "slide": 45,
+            "touch": 0,
+            "break": 34,
+            "total": 853
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.6,
+          "version": "MURASAKi PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 832,
+            "hold": 56,
+            "slide": 62,
+            "touch": 0,
+            "break": 41,
+            "total": 991
+          }
+        }
+      ],
+      "bpm": 200
+    },
+    {
+      "songId": "VERTeX",
+      "title": "VERTeX",
+      "artist": "Hiro",
+      "category": "maimai",
+      "version": "PiNK",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.9,
+          "version": "PiNK",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 738,
+            "hold": 52,
+            "slide": 58,
+            "touch": 0,
+            "break": 39,
+            "total": 887
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.3,
+          "version": "PiNK",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 696,
+            "hold": 63,
+            "slide": 75,
+            "touch": 0,
+            "break": 46,
+            "total": 880
+          }
+        }
+      ],
+      "bpm": 176
+    },
+    {
+      "songId": "Axeria",
+      "title": "Axeria",
+      "artist": "AcuticNotes",
+      "category": "maimai",
+      "version": "ORANGE PLUS",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "12",
+          "internalLevelValue": 12.4,
+          "version": "ORANGE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 733,
+            "hold": 59,
+            "slide": 71,
+            "touch": 0,
+            "break": 44,
+            "total": 907
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.2,
+          "version": "ORANGE PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 711,
+            "hold": 70,
+            "slide": 88,
+            "touch": 0,
+            "break": 13,
+            "total": 882
+          }
+        }
+      ],
+      "bpm": 180
+    },
+    {
+      "songId": "Amazing Mighty!!!!",
+      "title": "Amazing Mighty!!!!",
+      "artist": "WAiKURO",
+      "category": "maimai",
+      "version": "PiNK PLUS",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13,
+          "version": "PiNK PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 641,
+            "hold": 66,
+            "slide": 84,
+            "touch": 0,
+            "break": 11,
+            "total": 802
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.6,
+          "version": "PiNK PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 749,
+            "hold": 77,
+            "slide": 101,
+            "touch": 0,
+            "break": 18,
+            "total": 945
+          }
+        }
+      ],
+      "bpm": 185
+    },
+    {
+      "songId": "Excalibur ～Revived resolution～",
+      "title": "Excalibur ～Revived resolution～",
+      "artist": "Project Grimoire",
+      "category": "maimai",
+      "version": "MURASAKi",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.8,
+          "version": "MURASAKi",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 650,
+            "hold": 73,
+            "slide": 97,
+            "touch": 0,
+            "break": 16,
+            "total": 836
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.4,
+          "version": "MURASAKi",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 758,
+            "hold": 84,
+            "slide": 114,
+            "touch": 0,
+            "break": 23,
+            "total": 979
+          }
+        }
+      ],
+      "bpm": 185
+    },
+    {
+      "songId": "BREaK! BREaK! BREaK!",
+      "title": "BREaK! BREaK! BREaK!",
+      "artist": "HiTECH NINJA vs Cranky",
+      "category": "maimai",
+      "version": "UNiVERSE",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.6,
+          "version": "UNiVERSE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 708,
+            "hold": 80,
+            "slide": 110,
+            "touch": 23,
+            "break": 21,
+            "total": 942
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.8,
+          "version": "UNiVERSE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 796,
+            "hold": 31,
+            "slide": 42,
+            "touch": 28,
+            "break": 28,
+            "total": 925
+          }
+        }
+      ],
+      "bpm": 210
+    },
+    {
+      "songId": "VIIIbit Explorer",
+      "title": "VIIIbit Explorer",
+      "artist": "Lime",
+      "category": "maimai",
+      "version": "FESTiVAL",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.3,
+          "version": "FESTiVAL",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 712,
+            "hold": 27,
+            "slide": 123,
+            "touch": 32,
+            "break": 26,
+            "total": 920
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.7,
+          "version": "FESTiVAL",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 811,
+            "hold": 38,
+            "slide": 55,
+            "touch": 37,
+            "break": 33,
+            "total": 974
+          }
+        }
+      ],
+      "bpm": 172
+    },
+    {
+      "songId": "躯樹の墓守",
+      "title": "躯樹の墓守",
+      "artist": "ああああ + ぺのれり",
+      "category": "maimai",
+      "version": "FESTiVAL",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13+",
+          "internalLevelValue": 13.6,
+          "version": "FESTiVAL",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 746,
+            "hold": 34,
+            "slide": 51,
+            "touch": 41,
+            "break": 31,
+            "total": 903
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.9,
+          "version": "FESTiVAL",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 839,
+            "hold": 45,
+            "slide": 68,
+            "touch": 46,
+            "break": 38,
+            "total": 1036
+          }
+        }
+      ],
+      "bpm": 205
+    },
+    {
+      "songId": "Calamity Fortune",
+      "title": "Calamity Fortune",
+      "artist": "LeaF",
+      "category": "東方Project",
+      "version": "PiNK",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.6,
+          "version": "PiNK",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 717,
+            "hold": 41,
+            "slide": 64,
+            "touch": 0,
+            "break": 36,
+            "total": 858
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.2,
+          "version": "PiNK",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 685,
+            "hold": 52,
+            "slide": 81,
+            "touch": 0,
+            "break": 43,
+            "total": 861
+          }
+        }
+      ],
+      "bpm": 200
+    },
+    {
+      "songId": "ナイト・オブ・ナイツ",
+      "title": "ナイト・オブ・ナイツ",
+      "artist": "ビートまりお",
+      "category": "東方Project",
+      "version": "maimai PLUS",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "11+",
+          "internalLevelValue": 11.7,
+          "version": "maimai PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 693,
+            "hold": 48,
+            "slide": 77,
+            "touch": 0,
+            "break": 41,
+            "total": 859
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.6,
+          "version": "maimai PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 675,
+            "hold": 59,
+            "slide": 94,
+            "touch": 0,
+            "break": 10,
+            "total": 838
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.8,
+          "version": "Splash PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 715,
+            "hold": 70,
+            "slide": 111,
+            "touch": 69,
+            "break": 17,
+            "total": 982
+          }
+        }
+      ],
+      "bpm": 180
+    },
+    {
+      "songId": "初音ミクの激唱",
+      "title": "初音ミクの激唱",
+      "artist": "Storyteller",
+      "category": "niconico＆ボーカロイド",
+      "version": "GreeN",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.8,
+          "version": "GreeN",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 624,
+            "hold": 55,
+            "slide": 90,
+            "touch": 0,
+            "break": 46,
+            "total": 815
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.3,
+          "version": "GreeN",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 727,
+            "hold": 66,
+            "slide": 107,
+            "touch": 0,
+            "break": 15,
+            "total": 915
+          }
+        }
+      ],
+      "bpm": 200
+    },
+    {
+      "songId": "千本桜",
+      "title": "千本桜",
+      "artist": "黒うさP",
+      "category": "niconico＆ボーカロイド",
+      "version": "GreeN PLUS",
+      "sheets": [
+        {
+          "type": "std",
+          "difficulty": "expert",
+          "level": "10",
+          "internalLevelValue": 10.4,
+          "version": "GreeN PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 528,
+            "hold": 62,
+            "slide": 103,
+            "touch": 0,
+            "break": 13,
+            "total": 706
+          }
+        },
+        {
+          "type": "std",
+          "difficulty": "master",
+          "level": "13",
+          "internalLevelValue": 13.2,
+          "version": "GreeN PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 694,
+            "hold": 73,
+            "slide": 120,
+            "touch": 0,
+            "break": 20,
+            "total": 907
+          }
+        }
+      ],
+      "bpm": 154
+    },
+    {
+      "songId": "FREEDOM DiVE (tpz Overcute Remix)",
+      "title": "FREEDOM DiVE (tpz Overcute Remix)",
+      "artist": "xi remixed by t+pazolite",
+      "category": "ゲーム＆バラエティ",
+      "version": "maimaiでらっくす",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.1,
+          "version": "maimaiでらっくす",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 677,
+            "hold": 69,
+            "slide": 116,
+            "touch": 31,
+            "break": 18,
+            "total": 911
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.5,
+          "version": "maimaiでらっくす",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 775,
+            "hold": 80,
+            "slide": 48,
+            "touch": 36,
+            "break": 25,
+            "total": 964
+          }
+        }
+      ],
+      "bpm": 222.2
+    },
+    {
+      "songId": "Halcyon",
+      "title": "Halcyon",
+      "artist": "xi",
+      "category": "ゲーム＆バラエティ",
+      "version": "Splash",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.9,
+          "version": "Splash",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 686,
+            "hold": 76,
+            "slide": 44,
+            "touch": 40,
+            "break": 23,
+            "total": 869
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.4,
+          "version": "Splash",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 789,
+            "hold": 27,
+            "slide": 61,
+            "touch": 45,
+            "break": 30,
+            "total": 952
+          }
+        }
+      ],
+      "bpm": 191
+    },
+    {
+      "songId": "Altale",
+      "title": "Altale",
+      "artist": "削除",
+      "category": "ゲーム＆バラエティ",
+      "version": "UNiVERSE",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "11+",
+          "internalLevelValue": 11.8,
+          "version": "UNiVERSE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 652,
+            "hold": 83,
+            "slide": 57,
+            "touch": 49,
+            "break": 28,
+            "total": 869
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.8,
+          "version": "UNiVERSE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 779,
+            "hold": 34,
+            "slide": 74,
+            "touch": 54,
+            "break": 35,
+            "total": 976
+          }
+        }
+      ],
+      "bpm": 90
+    },
+    {
+      "songId": "Credits",
+      "title": "Credits",
+      "artist": "Frums",
+      "category": "ゲーム＆バラエティ",
+      "version": "FESTiVAL",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.9,
+          "version": "FESTiVAL",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 724,
+            "hold": 30,
+            "slide": 70,
+            "touch": 58,
+            "break": 33,
+            "total": 915
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.4,
+          "version": "FESTiVAL",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 827,
+            "hold": 41,
+            "slide": 87,
+            "touch": 63,
+            "break": 40,
+            "total": 1058
+          }
+        }
+      ],
+      "bpm": 175
+    },
+    {
+      "songId": "うっせぇわ",
+      "title": "うっせぇわ",
+      "artist": "Ado",
+      "category": "POPS＆アニメ",
+      "version": "UNiVERSE",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "10+",
+          "internalLevelValue": 10.8,
+          "version": "UNiVERSE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 642,
+            "hold": 37,
+            "slide": 83,
+            "touch": 67,
+            "break": 38,
+            "total": 867
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13",
+          "internalLevelValue": 13.3,
+          "version": "UNiVERSE",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 653,
+            "hold": 48,
+            "slide": 100,
+            "touch": 72,
+            "break": 45,
+            "total": 918
+          }
+        }
+      ],
+      "bpm": 178
+    },
+    {
+      "songId": "アイドル",
+      "title": "アイドル",
+      "artist": "YOASOBI",
+      "category": "POPS＆アニメ",
+      "version": "BUDDiES",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "10+",
+          "internalLevelValue": 10.7,
+          "version": "BUDDiES",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 517,
+            "hold": 44,
+            "slide": 96,
+            "touch": 21,
+            "break": 43,
+            "total": 721
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.5,
+          "version": "BUDDiES",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 682,
+            "hold": 55,
+            "slide": 113,
+            "touch": 26,
+            "break": 12,
+            "total": 888
+          }
+        }
+      ],
+      "bpm": 166
+    },
+    {
+      "songId": "PRiSM Signal",
+      "title": "PRiSM Signal",
+      "artist": "Sample Composer A",
+      "category": "maimai",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.4,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 665,
+            "hold": 51,
+            "slide": 109,
+            "touch": 30,
+            "break": 10,
+            "total": 865
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.9,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 768,
+            "hold": 62,
+            "slide": 41,
+            "touch": 35,
+            "break": 17,
+            "total": 923
+          }
+        }
+      ],
+      "bpm": 211
+    },
+    {
+      "songId": "Refraction Horizon",
+      "title": "Refraction Horizon",
+      "artist": "Sample Composer B",
+      "category": "maimai",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.3,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 679,
+            "hold": 58,
+            "slide": 122,
+            "touch": 39,
+            "break": 15,
+            "total": 913
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.8,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 782,
+            "hold": 69,
+            "slide": 54,
+            "touch": 44,
+            "break": 22,
+            "total": 971
+          }
+        }
+      ],
+      "bpm": 228
+    },
+    {
+      "songId": "Luminous Kaleidoscope",
+      "title": "Luminous Kaleidoscope",
+      "artist": "Sample Composer C",
+      "category": "maimai",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.2,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 694,
+            "hold": 65,
+            "slide": 50,
+            "touch": 48,
+            "break": 20,
+            "total": 877
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.7,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 797,
+            "hold": 76,
+            "slide": 67,
+            "touch": 53,
+            "break": 27,
+            "total": 1020
+          }
+        }
+      ],
+      "bpm": 150
+    },
+    {
+      "songId": "Chromatic Cascade",
+      "title": "Chromatic Cascade",
+      "artist": "Sample Composer D",
+      "category": "maimai",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.1,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 708,
+            "hold": 72,
+            "slide": 63,
+            "touch": 57,
+            "break": 25,
+            "total": 925
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.6,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 811,
+            "hold": 83,
+            "slide": 80,
+            "touch": 62,
+            "break": 32,
+            "total": 1068
+          }
+        }
+      ],
+      "bpm": 167
+    },
+    {
+      "songId": "Spectrum Overdrive",
+      "title": "Spectrum Overdrive",
+      "artist": "Sample Composer E",
+      "category": "オンゲキ＆CHUNITHM",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.9,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 717,
+            "hold": 79,
+            "slide": 76,
+            "touch": 66,
+            "break": 30,
+            "total": 968
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.5,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 825,
+            "hold": 30,
+            "slide": 93,
+            "touch": 71,
+            "break": 37,
+            "total": 1056
+          }
+        }
+      ],
+      "bpm": 184
+    },
+    {
+      "songId": "Crystal Mirage",
+      "title": "Crystal Mirage",
+      "artist": "Sample Composer F",
+      "category": "オンゲキ＆CHUNITHM",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.8,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 731,
+            "hold": 26,
+            "slide": 89,
+            "touch": 20,
+            "break": 35,
+            "total": 901
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.4,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 699,
+            "hold": 37,
+            "slide": 106,
+            "touch": 25,
+            "break": 42,
+            "total": 909
+          }
+        }
+      ],
+      "bpm": 201
+    },
+    {
+      "songId": "Aurora Resonance",
+      "title": "Aurora Resonance",
+      "artist": "Sample Composer G",
+      "category": "ゲーム＆バラエティ",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.7,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 746,
+            "hold": 33,
+            "slide": 102,
+            "touch": 29,
+            "break": 40,
+            "total": 950
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.3,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 713,
+            "hold": 44,
+            "slide": 119,
+            "touch": 34,
+            "break": 47,
+            "total": 957
+          }
+        }
+      ],
+      "bpm": 218
+    },
+    {
+      "songId": "Starlight Dispersion",
+      "title": "Starlight Dispersion",
+      "artist": "Sample Composer H",
+      "category": "ゲーム＆バラエティ",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "12+",
+          "internalLevelValue": 12.6,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 620,
+            "hold": 40,
+            "slide": 115,
+            "touch": 38,
+            "break": 45,
+            "total": 858
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.2,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 728,
+            "hold": 51,
+            "slide": 47,
+            "touch": 43,
+            "break": 14,
+            "total": 883
+          }
+        }
+      ],
+      "bpm": 140
+    },
+    {
+      "songId": "Neon Reflection",
+      "title": "Neon Reflection",
+      "artist": "Sample Composer I",
+      "category": "niconico＆ボーカロイド",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "12",
+          "internalLevelValue": 12.4,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 629,
+            "hold": 47,
+            "slide": 43,
+            "touch": 47,
+            "break": 12,
+            "total": 778
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14.1,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 742,
+            "hold": 58,
+            "slide": 60,
+            "touch": 52,
+            "break": 19,
+            "total": 931
+          }
+        }
+      ],
+      "bpm": 157
+    },
+    {
+      "songId": "Glasswing Waltz",
+      "title": "Glasswing Waltz",
+      "artist": "Sample Composer J",
+      "category": "東方Project",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "12",
+          "internalLevelValue": 12.3,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 643,
+            "hold": 54,
+            "slide": 56,
+            "touch": 56,
+            "break": 17,
+            "total": 826
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14",
+          "internalLevelValue": 14,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 756,
+            "hold": 65,
+            "slide": 73,
+            "touch": 61,
+            "break": 24,
+            "total": 979
+          }
+        }
+      ],
+      "bpm": 174
+    },
+    {
+      "songId": "Prismatica Echo",
+      "title": "Prismatica Echo",
+      "artist": "Sample Composer K",
+      "category": "maimai",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "12",
+          "internalLevelValue": 12.1,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 653,
+            "hold": 61,
+            "slide": 69,
+            "touch": 65,
+            "break": 22,
+            "total": 870
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.9,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 770,
+            "hold": 72,
+            "slide": 86,
+            "touch": 70,
+            "break": 29,
+            "total": 1027
+          }
+        }
+      ],
+      "bpm": 191
+    },
+    {
+      "songId": "Velvet Ray",
+      "title": "Velvet Ray",
+      "artist": "Sample Composer L",
+      "category": "POPS＆アニメ",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "11+",
+          "internalLevelValue": 11.8,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "華火職人",
+          "noteCounts": {
+            "tap": 657,
+            "hold": 68,
+            "slide": 82,
+            "touch": 19,
+            "break": 27,
+            "total": 853
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.8,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 784,
+            "hold": 79,
+            "slide": 99,
+            "touch": 24,
+            "break": 34,
+            "total": 1020
+          }
+        }
+      ],
+      "bpm": 208
+    },
+    {
+      "songId": "Shattered Halo",
+      "title": "Shattered Halo",
+      "artist": "Sample Composer M",
+      "category": "maimai",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "11+",
+          "internalLevelValue": 11.7,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "譜面-100号",
+          "noteCounts": {
+            "tap": 672,
+            "hold": 75,
+            "slide": 95,
+            "touch": 28,
+            "break": 32,
+            "total": 902
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.7,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 659,
+            "hold": 26,
+            "slide": 112,
+            "touch": 33,
+            "break": 39,
+            "total": 869
+          }
+        }
+      ],
+      "bpm": 225
+    },
+    {
+      "songId": "Solaris Beam",
+      "title": "Solaris Beam",
+      "artist": "Sample Composer N",
+      "category": "東方Project",
+      "version": "PRiSM",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "11+",
+          "internalLevelValue": 11.6,
+          "version": "PRiSM",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "はっぴー",
+          "noteCounts": {
+            "tap": 686,
+            "hold": 82,
+            "slide": 108,
+            "touch": 37,
+            "break": 37,
+            "total": 950
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.6,
+          "version": "PRiSM",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 673,
+            "hold": 33,
+            "slide": 40,
+            "touch": 42,
+            "break": 44,
+            "total": 832
+          }
+        }
+      ],
+      "bpm": 147
+    },
+    {
+      "songId": "Twilight Facet",
+      "title": "Twilight Facet",
+      "artist": "Sample Composer O",
+      "category": "niconico＆ボーカロイド",
+      "version": "PRiSM",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "11",
+          "internalLevelValue": 11.4,
+          "version": "PRiSM",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "Jack",
+          "noteCounts": {
+            "tap": 555,
+            "hold": 29,
+            "slide": 121,
+            "touch": 46,
+            "break": 42,
+            "total": 793
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13+",
+          "internalLevelValue": 13.5,
+          "version": "PRiSM",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 687,
+            "hold": 40,
+            "slide": 53,
+            "touch": 51,
+            "break": 11,
+            "total": 842
+          }
+        }
+      ],
+      "bpm": 164
+    },
+    {
+      "songId": "Iridescent Pulse",
+      "title": "Iridescent Pulse",
+      "artist": "Sample Composer P",
+      "category": "POPS＆アニメ",
+      "version": "PRiSM",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "11",
+          "internalLevelValue": 11.2,
+          "version": "PRiSM",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "翠楼屋",
+          "noteCounts": {
+            "tap": 565,
+            "hold": 36,
+            "slide": 49,
+            "touch": 55,
+            "break": 47,
+            "total": 752
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13",
+          "internalLevelValue": 13.4,
+          "version": "PRiSM",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "チャン@DP皆伝",
+          "noteCounts": {
+            "tap": 701,
+            "hold": 47,
+            "slide": 66,
+            "touch": 60,
+            "break": 16,
+            "total": 890
+          }
+        }
+      ],
+      "bpm": 181
+    },
+    {
+      "songId": "Crystalline Drift",
+      "title": "Crystalline Drift",
+      "artist": "Sample Composer Q",
+      "category": "maimai",
+      "version": "PRiSM",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "10+",
+          "internalLevelValue": 10.9,
+          "version": "PRiSM",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "サファ太",
+          "noteCounts": {
+            "tap": 569,
+            "hold": 43,
+            "slide": 62,
+            "touch": 64,
+            "break": 14,
+            "total": 752
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "13",
+          "internalLevelValue": 13.2,
+          "version": "PRiSM",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "小鳥遊さん",
+          "noteCounts": {
+            "tap": 711,
+            "hold": 54,
+            "slide": 79,
+            "touch": 69,
+            "break": 21,
+            "total": 934
+          }
+        }
+      ],
+      "bpm": 198
+    },
+    {
+      "songId": "CiRCLE Gate (JP先行範例)",
+      "title": "CiRCLE Gate (JP先行範例)",
+      "artist": "Sample JP Only",
+      "category": "maimai",
+      "version": "CiRCLE",
+      "sheets": [
+        {
+          "type": "dx",
+          "difficulty": "expert",
+          "level": "13",
+          "internalLevelValue": 13.5,
+          "version": "CiRCLE",
+          "regions": {
+            "jp": true,
+            "intl": false
+          },
+          "noteDesigner": "ロシェ@ペンギン",
+          "noteCounts": {
+            "tap": 713,
+            "hold": 50,
+            "slide": 75,
+            "touch": 18,
+            "break": 19,
+            "total": 875
+          }
+        },
+        {
+          "type": "dx",
+          "difficulty": "master",
+          "level": "14+",
+          "internalLevelValue": 14.8,
+          "version": "CiRCLE",
+          "regions": {
+            "jp": true,
+            "intl": false
+          },
+          "noteDesigner": "すきやき奉行",
+          "noteCounts": {
+            "tap": 806,
+            "hold": 61,
+            "slide": 92,
+            "touch": 23,
+            "break": 26,
+            "total": 1008
+          }
+        }
+      ],
+      "bpm": 215
+    },
+    {
+      "songId": "[狂]系ぎて",
+      "title": "[狂]系ぎて",
+      "artist": "rintaro soma",
+      "category": "宴会場",
+      "version": "BUDDiES",
+      "sheets": [
+        {
+          "type": "utage",
+          "difficulty": "【狂】",
+          "level": "15?",
+          "internalLevelValue": 15,
+          "version": "BUDDiES",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "宴会場譜面チーム",
+          "noteCounts": {
+            "tap": 804,
+            "hold": 57,
+            "slide": 88,
+            "touch": 0,
+            "break": 24,
+            "total": 973
+          }
+        }
+      ],
+      "bpm": 160
+    },
+    {
+      "songId": "[協]Oshama Scramble!",
+      "title": "[協]Oshama Scramble!",
+      "artist": "t+pazolite",
+      "category": "宴会場",
+      "version": "BUDDiES",
+      "sheets": [
+        {
+          "type": "utage",
+          "difficulty": "【協】",
+          "level": "13?",
+          "internalLevelValue": 13.5,
+          "version": "BUDDiES",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "宴会場譜面チーム",
+          "noteCounts": {
+            "tap": 751,
+            "hold": 64,
+            "slide": 101,
+            "touch": 0,
+            "break": 29,
+            "total": 945
+          }
+        }
+      ],
+      "bpm": 190
+    },
+    {
+      "songId": "[習]千本桜",
+      "title": "[習]千本桜",
+      "artist": "黒うさP",
+      "category": "宴会場",
+      "version": "BUDDiES PLUS",
+      "sheets": [
+        {
+          "type": "utage",
+          "difficulty": "【習】",
+          "level": "12?",
+          "internalLevelValue": 12,
+          "version": "BUDDiES PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "宴会場譜面チーム",
+          "noteCounts": {
+            "tap": 698,
+            "hold": 71,
+            "slide": 114,
+            "touch": 0,
+            "break": 34,
+            "total": 917
+          }
+        }
+      ],
+      "bpm": 154
+    },
+    {
+      "songId": "[音]Garakuta Doll Play",
+      "title": "[音]Garakuta Doll Play",
+      "artist": "t+pazolite",
+      "category": "宴会場",
+      "version": "PRiSM",
+      "sheets": [
+        {
+          "type": "utage",
+          "difficulty": "【音】",
+          "level": "14?",
+          "internalLevelValue": 14,
+          "version": "PRiSM",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "宴会場譜面チーム",
+          "noteCounts": {
+            "tap": 673,
+            "hold": 78,
+            "slide": 42,
+            "touch": 0,
+            "break": 39,
+            "total": 832
+          }
+        }
+      ],
+      "bpm": 256
+    },
+    {
+      "songId": "[光]ナイト・オブ・ナイツ",
+      "title": "[光]ナイト・オブ・ナイツ",
+      "artist": "ビートまりお",
+      "category": "宴会場",
+      "version": "PRiSM PLUS",
+      "sheets": [
+        {
+          "type": "utage",
+          "difficulty": "【光】",
+          "level": "13?",
+          "internalLevelValue": 13,
+          "version": "PRiSM PLUS",
+          "regions": {
+            "jp": true,
+            "intl": true
+          },
+          "noteDesigner": "宴会場譜面チーム",
+          "noteCounts": {
+            "tap": 644,
+            "hold": 25,
+            "slide": 55,
+            "touch": 0,
+            "break": 44,
+            "total": 768
+          }
+        }
+      ],
+      "bpm": 180
+    }
+  ]
+}

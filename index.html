@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- [TODO: 自訂修改處] 初始 HTML 標題（載入後亦會由 js/config/siteConfig.js 動態同步） -->
+  <title>[佔位] 專案名稱 - 靜態工具箱</title>
+  <link rel="stylesheet" href="./css/wireframe.css">
+</head>
+<body>
+  <a class="wf-skip-link" href="#app-main">跳至主要內容</a>
+
+  <div class="wf-shell">
+    <!-- 頂部水平導覽列：由 js/core/navbar.js 依據模組註冊表動態生成 -->
+    <header id="app-header" class="wf-header"></header>
+
+    <!-- 主內容區：由 js/core/router.js 依目前 Hash 路由掛載對應模組 -->
+    <main id="app-main" class="wf-main" tabindex="-1"></main>
+
+    <!-- 頁尾佔位區：文字集中於 js/config/siteConfig.js -->
+    <footer id="app-footer" class="wf-footer">
+      <div class="wf-footer-inner">
+        <p id="app-footer-text">[佔位] 頁尾資訊（請於 js/config/siteConfig.js 修改）</p>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <div class="wf-noscript">
+      本網站使用原生 JavaScript ES Modules 切換分頁，請啟用瀏覽器的 JavaScript 功能。
+    </div>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

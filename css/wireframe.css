@@ -1,0 +1,991 @@
+/*
+ * 階段一：極簡中性線框樣式（Wireframe CSS）
+ * - 不套用特定視覺風格、品牌色或第三方框架（視覺設計留待階段三）
+ * - 確保手機、平板、電腦三種螢幕尺寸皆有清晰可讀性與基本無障礙對比
+ */
+
+:root {
+  --wf-bg: #ffffff;
+  --wf-surface: #f7f7f7;
+  --wf-surface-muted: #f0f0f0;
+  --wf-text: #1a1a1a;
+  --wf-text-muted: #555555;
+  --wf-border: #bdbdbd;
+  --wf-border-strong: #333333;
+  --wf-max-width: 1080px;
+  --wf-space-xs: 0.5rem;
+  --wf-space-sm: 0.75rem;
+  --wf-space-md: 1rem;
+  --wf-space-lg: 1.5rem;
+  --wf-space-xl: 2rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--wf-bg);
+  color: var(--wf-text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: clamp(1.375rem, 2.5vw, 1.875rem);
+  line-height: 1.3;
+  margin-bottom: var(--wf-space-sm);
+}
+
+h2 {
+  font-size: clamp(1.125rem, 2vw, 1.35rem);
+  line-height: 1.35;
+  margin-bottom: var(--wf-space-sm);
+}
+
+h3 {
+  font-size: 1.05rem;
+  line-height: 1.4;
+  margin-bottom: var(--wf-space-xs);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background-color: var(--wf-surface-muted);
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--wf-border);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--wf-border-strong);
+  outline-offset: 2px;
+}
+
+/* 無障礙跳至主內容連結 */
+.wf-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.5rem 1rem;
+  background: var(--wf-bg);
+  border: 2px solid var(--wf-border-strong);
+  z-index: 100;
+}
+
+.wf-skip-link:focus {
+  left: var(--wf-space-md);
+  top: var(--wf-space-md);
+}
+
+/* 整體頁面骨架 */
+.wf-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 頂部水平導覽列 */
+.wf-header {
+  border-bottom: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.wf-navbar-inner {
+  max-width: var(--wf-max-width);
+  margin: 0 auto;
+  padding: var(--wf-space-sm) var(--wf-space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-sm);
+}
+
+.wf-brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  padding: 0.25rem 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.wf-nav-toggle {
+  appearance: none;
+  background: var(--wf-bg);
+  color: var(--wf-text);
+  border: 1px solid var(--wf-border-strong);
+  padding: 0.45rem 0.9rem;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.wf-nav {
+  width: 100%;
+  display: none;
+  border-top: 1px solid var(--wf-border);
+  padding-top: var(--wf-space-xs);
+}
+
+.wf-nav.is-open {
+  display: block;
+}
+
+.wf-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.wf-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.wf-nav-link:hover {
+  border-color: var(--wf-border);
+  background-color: var(--wf-bg);
+}
+
+.wf-nav-link.is-active {
+  font-weight: 700;
+  border-color: var(--wf-border-strong);
+  background-color: var(--wf-bg);
+}
+
+/* 主內容容器 */
+.wf-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--wf-max-width);
+  margin: 0 auto;
+  padding: var(--wf-space-lg) var(--wf-space-md);
+}
+
+.wf-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-lg);
+}
+
+.wf-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-sm);
+}
+
+.wf-hero,
+.wf-page-header,
+.wf-status-box {
+  padding: var(--wf-space-lg);
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-surface);
+}
+
+.wf-page-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-xs);
+}
+
+.wf-lead {
+  font-size: 1.05rem;
+  margin-bottom: var(--wf-space-xs);
+}
+
+.wf-meta {
+  color: var(--wf-text-muted);
+  font-size: 0.925rem;
+  margin-bottom: 0;
+}
+
+/* 標籤、連結與線框按鈕 */
+.wf-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-bg);
+}
+
+.wf-link {
+  text-decoration: underline;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.wf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-bg);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.wf-button:hover {
+  background-color: var(--wf-surface-muted);
+}
+
+.wf-actions,
+.wf-card-actions {
+  margin-top: var(--wf-space-xs);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-xs);
+}
+
+/* 響應式卡片網格與兩欄配置 */
+.wf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: var(--wf-space-md);
+}
+
+.wf-two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--wf-space-md);
+}
+
+.wf-card {
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-bg);
+  padding: var(--wf-space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-xs);
+}
+
+.wf-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-xs);
+}
+
+.wf-card-actions {
+  margin-top: auto;
+  padding-top: var(--wf-space-xs);
+}
+
+.wf-card-reserved {
+  background-color: var(--wf-surface);
+  color: var(--wf-text-muted);
+}
+
+/* 線框佔位區塊 */
+.wf-placeholder-box {
+  border: 1px solid var(--wf-border);
+  background-color: var(--wf-bg);
+  padding: var(--wf-space-lg);
+  min-height: 120px;
+}
+
+.wf-placeholder-tall {
+  min-height: 220px;
+}
+
+.wf-dashed {
+  border-style: dashed;
+  border-color: var(--wf-border-strong);
+}
+
+/* 頁尾 */
+.wf-footer {
+  border-top: 1px solid var(--wf-border);
+  background-color: var(--wf-surface);
+  margin-top: auto;
+}
+
+.wf-footer-inner {
+  max-width: var(--wf-max-width);
+  margin: 0 auto;
+  padding: var(--wf-space-md);
+  color: var(--wf-text-muted);
+  font-size: 0.9rem;
+}
+
+.wf-footer-inner p {
+  margin: 0;
+}
+
+.wf-noscript {
+  margin: var(--wf-space-md);
+  padding: var(--wf-space-md);
+  border: 2px solid var(--wf-border-strong);
+  background: var(--wf-surface);
+}
+
+/* 平板與電腦斷點（>= 768px）：切換為水平頂部導覽與兩欄線框 */
+@media (min-width: 768px) {
+  .wf-navbar-inner {
+    flex-wrap: nowrap;
+    padding: var(--wf-space-xs) var(--wf-space-lg);
+  }
+
+  .wf-nav-toggle {
+    display: none;
+  }
+
+  .wf-nav {
+    display: block;
+    width: auto;
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .wf-nav-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wf-space-xs);
+  }
+
+  .wf-main {
+    padding: var(--wf-space-xl) var(--wf-space-lg);
+  }
+
+  .wf-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wf-footer-inner {
+    padding: var(--wf-space-md) var(--wf-space-lg);
+  }
+}
+
+/* =========================================================
+ * 階段二功能所需之極簡中性線框表單、折疊列與資料表格排版
+ * （維持純線框外觀，無特定視覺風格、配色或動畫特效）
+ * ========================================================= */
+
+.wf-panel {
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-bg);
+  padding: var(--wf-space-md);
+}
+
+.wf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-sm);
+}
+
+.wf-status-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wf-space-xs);
+}
+
+.wf-inline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wf-space-xs);
+}
+
+.wf-inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.wf-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: var(--wf-space-sm);
+}
+
+.wf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.wf-field-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.wf-input,
+.wf-textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  color: var(--wf-text);
+  background-color: var(--wf-bg);
+  border: 1px solid var(--wf-border-strong);
+}
+
+.wf-textarea {
+  min-height: 120px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+}
+
+.wf-input-sm {
+  width: 5.5rem;
+}
+
+.wf-input-score {
+  width: 7.5rem;
+}
+
+.wf-input-fc {
+  width: 5.25rem;
+}
+
+.wf-range-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.wf-range-row .wf-input {
+  min-width: 0;
+}
+
+.wf-button {
+  cursor: pointer;
+  color: var(--wf-text);
+  font: inherit;
+}
+
+.wf-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wf-button-sm {
+  min-height: 38px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.9rem;
+}
+
+.wf-notice {
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--wf-border-strong);
+  background-color: var(--wf-surface);
+}
+
+.wf-feedback:not(:empty) {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--wf-border);
+  background-color: var(--wf-surface);
+  color: var(--wf-text);
+}
+
+/* 歌曲單列折疊與展開譜面清單 */
+.wf-song-list {
+  gap: var(--wf-space-xs);
+}
+
+.wf-song-item {
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-bg);
+}
+
+.wf-song-summary {
+  padding: var(--wf-space-sm) var(--wf-space-md);
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-xs);
+  background-color: var(--wf-surface);
+}
+
+.wf-song-item[open] > .wf-song-summary {
+  border-bottom: 1px solid var(--wf-border);
+}
+
+.wf-song-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.wf-song-title {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.wf-song-meta-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wf-space-xs);
+}
+
+.wf-song-sheets {
+  padding: var(--wf-space-sm) var(--wf-space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-sm);
+}
+
+.wf-sheet-row {
+  padding: var(--wf-space-xs) 0;
+  border-bottom: 1px solid var(--wf-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-xs);
+}
+
+.wf-sheet-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.wf-sheet-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wf-quick-score-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wf-rating-badge {
+  white-space: nowrap;
+}
+
+/* 分頁控制列 */
+.wf-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wf-space-sm);
+  padding: var(--wf-space-xs) 0;
+}
+
+/* Rating 統計與線框表格 */
+.wf-big-stat {
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.wf-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--wf-border);
+}
+
+.wf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+  min-width: 680px;
+}
+
+.wf-table th,
+.wf-table td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--wf-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.wf-table th {
+  background-color: var(--wf-surface);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wf-table tr:last-child td {
+  border-bottom: none;
+}
+
+.wf-table-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* 教學步驟與純文字程式碼區塊（極簡線框） */
+.wf-guide-steps {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-xs);
+}
+
+.wf-code-block {
+  margin: 0;
+  padding: var(--wf-space-sm);
+  border: 1px solid var(--wf-border);
+  background-color: var(--wf-surface);
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* 曲庫歌曲愛心收藏、可點擊譜面與詳情彈窗（極簡中性線框） */
+.wf-song-left,
+.wf-sheet-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wf-space-xs);
+  min-width: 0;
+}
+
+.wf-fav-btn {
+  min-width: 38px;
+  padding: 0.25rem 0.55rem;
+}
+
+.wf-fav-btn.is-fav {
+  background-color: var(--wf-surface-muted);
+  border-width: 2px;
+}
+
+.wf-sheet-clickable {
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border: 1px dashed transparent;
+}
+
+.wf-sheet-clickable:hover,
+.wf-sheet-clickable:focus-visible {
+  border-color: var(--wf-border-strong);
+  background-color: var(--wf-surface);
+}
+
+.wf-dialog {
+  width: min(920px, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 2px solid var(--wf-border-strong);
+  background-color: var(--wf-bg);
+  color: var(--wf-text);
+  overflow: auto;
+}
+
+.wf-dialog-sm {
+  width: min(460px, calc(100vw - 1.5rem));
+}
+
+.wf-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.wf-dialog-body {
+  padding: var(--wf-space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-md);
+}
+
+.wf-dialog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--wf-space-sm);
+  padding-bottom: var(--wf-space-sm);
+  border-bottom: 1px solid var(--wf-border-strong);
+}
+
+.wf-dialog-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-xs);
+  min-width: 0;
+}
+
+.wf-dialog-title-wrap h2 {
+  margin-bottom: 0;
+}
+
+.wf-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+  gap: var(--wf-space-sm);
+  margin: 0;
+}
+
+.wf-detail-item {
+  border: 1px solid var(--wf-border);
+  background-color: var(--wf-surface);
+  padding: 0.45rem 0.6rem;
+}
+
+.wf-detail-item dt {
+  font-size: 0.8rem;
+}
+
+.wf-detail-item dd {
+  margin: 0.15rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.wf-subheading {
+  margin: var(--wf-space-xs) 0 0;
+  font-size: 0.95rem;
+}
+
+.wf-table-compact {
+  min-width: 520px;
+  font-size: 0.875rem;
+}
+
+/* 台灣機台互動地圖（Leaflet + OpenStreetMap）與店鋪文字清單（極簡中性線框） */
+.wf-map-panel {
+  padding: var(--wf-space-sm);
+}
+
+.wf-leaflet-map {
+  width: 100%;
+  height: 460px;
+  min-height: 320px;
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-surface);
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+.wf-arcade-total {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 0;
+}
+
+.wf-arcade-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--wf-border-strong);
+}
+
+.wf-arcade-item {
+  padding: var(--wf-space-md) 0;
+  border-bottom: 1px solid var(--wf-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.wf-arcade-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.wf-arcade-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-xs);
+}
+
+.wf-arcade-title {
+  margin-bottom: 0;
+  font-size: 1.05rem;
+}
+
+.wf-arcade-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.wf-arcade-en {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+  color: var(--wf-text-muted);
+}
+
+.wf-arcade-address {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+}
+
+.wf-map-popup {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.wf-map-locate-ctrl {
+  appearance: none;
+  background-color: var(--wf-bg);
+  color: var(--wf-text);
+  border: 2px solid var(--wf-border-strong);
+  padding: 0.35rem 0.65rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wf-map-locate-ctrl:hover {
+  background-color: var(--wf-surface-muted);
+}
+
+/* B50 圖片匯出預覽框（極簡中性線框） */
+.wf-dialog-wide {
+  width: min(1040px, calc(100vw - 1.5rem));
+}
+
+.wf-canvas-preview-wrap {
+  width: 100%;
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-surface);
+  padding: var(--wf-space-xs);
+  overflow: auto;
+}
+
+.wf-canvas-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 別名與譜面標籤分區（極簡中性線框） */
+.wf-meta-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-xs);
+  padding-top: var(--wf-space-xs);
+  border-top: 1px solid var(--wf-border);
+}
+
+.wf-meta-group:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.wf-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wf-chip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.wf-chip-remove {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--wf-text);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0 0.15rem;
+  cursor: pointer;
+}
+
+.wf-inline-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wf-input-inline {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* 成績分析分頁：頁籤按鈕與投幣局次分隔線框 */
+.wf-button.is-active-tab {
+  background-color: var(--wf-surface-muted);
+  border-width: 2px;
+}
+
+.wf-credit-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-md);
+}
+
+.wf-credit-session {
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-bg);
+  padding: var(--wf-space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-space-xs);
+}
+
+.wf-credit-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-xs);
+  padding-bottom: var(--wf-space-xs);
+  border-bottom: 1px dashed var(--wf-border-strong);
+}

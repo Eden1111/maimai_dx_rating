@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-08",
+  "note": "日後要新增其他實用網站時，直接在此檔案的 links 陣列新增一筆物件即可自動顯示於「實用連結」分頁。",
+  "links": [
+    {
+      "id": "maimaidx-net-intl",
+      "title": "maimai DX NET（國際版成績官網）",
+      "category": "成績與玩家服務",
+      "region": "國際版 (INTL)",
+      "url": "https://maimaidx-eng.com/",
+      "description": "國際版（含台灣地區）官方玩家網站，登入 SEGA ID 後可查詢全曲目成績、Rating、最近 50 首遊玩紀錄、好友清單與更換稱號／頭像，也是本站匯入國際版成績的資料來源。"
+    },
+    {
+      "id": "maimai-official-intl",
+      "title": "maimai DX 官方網站（國際版）",
+      "category": "官方資訊站",
+      "region": "國際版 (INTL)",
+      "url": "https://maimai.sega.com/",
+      "description": "SEGA 國際版 maimai DX 官方網站，提供海外版最新改版介紹、新曲上架情報、合作活動、新手玩法教學與海外機台據點資訊。"
+    },
+    {
+      "id": "maimaidx-net-jp",
+      "title": "maimai でらっくす NET（日版成績官網）",
+      "category": "成績與玩家服務",
+      "region": "日版 (JP)",
+      "url": "https://maimaidx.jp/maimai-mobile/",
+      "description": "日本機台專用官方玩家網站，登入 SEGA ID 後可查詢日版個人成績、最新進度、段位認證、好友紀錄與蒐集要素，亦支援使用本站官網腳本匯入日版成績。"
+    },
+    {
+      "id": "maimai-official-jp",
+      "title": "maimai でらっくす 官方網站（日版）",
+      "category": "官方資訊站",
+      "region": "日版 (JP)",
+      "url": "https://maimai.sega.jp/",
+      "description": "SEGA 日本官方主站，第一時間公開日本最新大型版本資訊、新收錄樂曲、新區域（ちほー）開放、官方活動與周邊商品消息。"
+    },
+    {
+      "id": "kop-8th",
+      "title": "KING of Performai The 8th（KoP 8th 官方大賽）",
+      "category": "官方賽事",
+      "region": "官方活動",
+      "url": "https://maimai.sega.jp/kop8th/",
+      "description": "SEGA 官方大型電玩音遊年度大賽第 8 屆特設網站，彙整 maimai DX 等項目之線上預選課題曲、賽制規章、晉級排行榜與決賽轉播資訊。"
+    },
+    {
+      "id": "maimai-fb-intl",
+      "title": "maimai DX 官方 Facebook 粉絲專頁",
+      "category": "官方社群",
+      "region": "國際版 (INTL)",
+      "url": "https://www.facebook.com/maimaiDX",
+      "description": "SEGA 經營之國際版官方 Facebook 專頁，定期發布新曲解禁日期、版本更新預告、線下活動與伺服器維護等即時公告。"
+    }
+  ]
+}
