@@ -2,6 +2,10 @@ import { SITE_CONFIG } from '../../js/config/siteConfig.js';
 import { dxdataService } from '../../js/services/dxdataService.js';
 import { settingsStore } from '../../js/services/settingsStore.js';
 import { scoresStore } from '../../js/services/scoresStore.js';
+import {
+  buildMobileBookmarkletCode,
+  DESKTOP_CONSOLE_SCRIPT,
+} from '../../js/utils/maimaiNetExtractor.js';
 
 function createEl(tag, className, text) {
   const el = document.createElement(tag);
@@ -25,229 +29,17 @@ function formatTimestamp(ms) {
   }
 }
 
-/**
- * 供使用者於已登入之 maimai DX NET 任一頁面（F12 Console）手動執行的全難度一次擷取腳本
- * 會自動讀取：
- * 1. 玩家名稱與官方 Rating（/maimai-mobile/home/）
- * 2. 最近 50 首遊玩紀錄（/maimai-mobile/record/，含 TRACK 01~04 與時間）
- * 3. 全部 5 個難度最佳成績（BASIC ～ Re:MASTER）
- * 4. 各譜面遊玩次數（透過 /maimai-mobile/record/musicDetail/?idx=...，預設優先抓取最近遊玩與高達成率前 100 首曲目；可將 MAX_PLAYCOUNT_SONGS 改為 Infinity 抓取全曲庫）
- */
-const MAIMAI_NET_CONSOLE_SCRIPT = `(async () => {
-  const MAX_PLAYCOUNT_SONGS = 100; // 若要抓取全曲庫所有譜面的遊玩次數，請改為 Infinity（耗時較久）
-  const diffs = [
-    { code: 0, key: 'basic', label: 'BASIC' },
-    { code: 1, key: 'advanced', label: 'ADVANCED' },
-    { code: 2, key: 'expert', label: 'EXPERT' },
-    { code: 3, key: 'master', label: 'MASTER' },
-    { code: 4, key: 'remaster', label: 'Re:MASTER' },
-  ];
-  const recordMap = new Map();
-  const idxBySongKey = new Map();
-  const recentPlays = [];
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  const parseFcFromImgs = (imgs) =>
-    imgs.some((s) => s.includes('_app') || s.includes('icon_app')) ? 'ap+' :
-    imgs.some((s) => s.includes('_ap') || s.includes('icon_ap')) ? 'ap' :
-    imgs.some((s) => s.includes('_fcp') || s.includes('icon_fcp')) ? 'fc+' :
-    imgs.some((s) => s.includes('_fc') || s.includes('icon_fc')) ? 'fc' : '';
-
-  let playerName = document.querySelector('.name_block')?.textContent?.trim() || '';
-  let officialRating = parseInt(document.querySelector('.rating_block')?.textContent?.trim() || '0', 10) || 0;
-  try {
-    const homeRes = await fetch('/maimai-mobile/home/', { credentials: 'include' });
-    if (homeRes.ok) {
-      const homeHtml = await homeRes.text();
-      const homeDoc = new DOMParser().parseFromString(homeHtml, 'text/html');
-      const nameFromHome = homeDoc.querySelector('.name_block')?.textContent?.trim();
-      const rtFromHome = parseInt(homeDoc.querySelector('.rating_block')?.textContent?.trim() || '0', 10);
-      if (nameFromHome) playerName = nameFromHome;
-      if (rtFromHome > 0) officialRating = rtFromHome;
-    }
-  } catch {}
-
-  console.log(\`[maimai DX NET] 玩家：\${playerName || '未讀取'}｜開始擷取最近 50 首紀錄與全難度成績...\`);
-
-  // 1. 擷取最近 50 首遊玩紀錄（/maimai-mobile/record/）
-  try {
-    const recRes = await fetch('/maimai-mobile/record/', { credentials: 'include' });
-    if (recRes.ok) {
-      const recHtml = await recRes.text();
-      const recDoc = new DOMParser().parseFromString(recHtml, 'text/html');
-      const logBlocks = recDoc.querySelectorAll('.p_10.t_l.f_0.v_b');
-      logBlocks.forEach((box) => {
-        const top = box.querySelector('.playlog_top_container');
-        if (!top) return;
-        const diffSrc = top.querySelector('img.playlog_diff')?.getAttribute('src') || '';
-        const difficulty =
-          diffSrc.includes('remaster') ? 'remaster' :
-          diffSrc.includes('master') ? 'master' :
-          diffSrc.includes('expert') ? 'expert' :
-          diffSrc.includes('advanced') ? 'advanced' :
-          diffSrc.includes('basic') ? 'basic' :
-          diffSrc.includes('utage') ? 'utage' : '';
-        const subSpans = [...top.querySelectorAll('.sub_title span')].map((s) => s.textContent.trim());
-        const trackMatch = (subSpans[0] || '').match(/TRACK\s*0?(\d+)/i);
-        const trackNo = trackMatch ? parseInt(trackMatch[1], 10) : null;
-        const playedAt = subSpans[1] || '';
-
-        const titleNode = box.querySelector('.basic_block .m_5.p_5.p_l_10.f_13') || box.querySelector('.basic_block .f_13');
-        let songId = '';
-        if (titleNode) {
-          const clone = titleNode.cloneNode(true);
-          clone.querySelectorAll('span, img, div').forEach((n) => n.remove());
-          songId = clone.textContent.trim();
-        }
-        const scoreText = box.querySelector('.playlog_achievement_txt')?.textContent?.trim() || '';
-        const achievement = parseFloat(scoreText.replace('%', ''));
-        if (!songId || !difficulty || Number.isNaN(achievement)) return;
-
-        const kindSrc = box.querySelector('img.playlog_music_kind_icon')?.getAttribute('src') || '';
-        const type =
-          difficulty === 'utage' || kindSrc.includes('utage') ? 'utage' :
-          kindSrc.includes('music_standard') ? 'std' : 'dx';
-        const imgs = [...box.querySelectorAll('img')].map((img) => img.getAttribute('src') || '');
-        const fcStatus = parseFcFromImgs(imgs);
-        const isNewRecord = Boolean(box.querySelector('img.playlog_achievement_newrecord'));
-
-        recentPlays.push({ songId, type, difficulty, achievement, fcStatus, trackNo, playedAt, isNewRecord });
-      });
-      console.log(\`[最近紀錄] 已擷取 \${recentPlays.length} 首最近遊玩紀錄\`);
-    }
-  } catch (e) {
-    console.warn('[最近紀錄] 讀取失敗:', e);
-  }
-
-  // 2. 擷取 5 種難度全部最佳成績與 musicDetail idx
-  for (let i = 0; i < diffs.length; i++) {
-    const d = diffs[i];
-    console.log(\`[\${i + 1}/5] 正在讀取 \${d.label}...\`);
-    const url = \`/maimai-mobile/record/musicGenre/search/?genre=99&diff=\${d.code}\`;
-    const res = await fetch(url, { credentials: 'include' });
-    if (!res.ok) {
-      console.warn(\`[略過] \${d.label} 讀取失敗（HTTP \${res.status}）\`);
-      continue;
-    }
-    const html = await res.text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const blocks = doc.querySelectorAll('[class*="music_"][class*="_score_back"]');
-    let diffCount = 0;
-    blocks.forEach((el) => {
-      const titleEl = el.querySelector('.music_name_block');
-      const scoreEl = [...el.querySelectorAll('.music_score_block')].find((n) => n.textContent.includes('%'));
-      if (!titleEl || !scoreEl) return;
-      const songId = titleEl.textContent.trim();
-      const achievement = parseFloat(scoreEl.textContent.replace('%', '').trim());
-      if (!songId || Number.isNaN(achievement)) return;
-      const parent = el.parentElement;
-      const kindImg =
-        el.querySelector('img[src*="music_standard"], img[src*="music_dx"]') ||
-        parent?.querySelector(':scope > img[src*="music_standard"], :scope > img[src*="music_dx"]') ||
-        el.querySelector('img.music_kind_icon') ||
-        parent?.querySelector('img.music_kind_icon');
-      const kindSrc = kindImg?.getAttribute('src') || '';
-      const isStd = kindSrc.includes('music_standard') || el.closest('#sta') !== null;
-      const type = isStd ? 'std' : 'dx';
-      const imgs = [...el.querySelectorAll('img')].map((img) => img.getAttribute('src') || '');
-      const fcStatus = parseFcFromImgs(imgs);
-      const mapKey = \`\${songId}::\${type}::\${d.key}\`;
-      const prev = recordMap.get(mapKey);
-      if (!prev || achievement > prev.achievement) {
-        recordMap.set(mapKey, { songId, type, difficulty: d.key, achievement, fcStatus });
-      }
-      const idxVal = el.querySelector('input[name="idx"]')?.value || parent?.querySelector('input[name="idx"]')?.value || '';
-      if (idxVal) {
-        const songTypeKey = \`\${songId}::\${type}\`;
-        if (!idxBySongKey.has(songTypeKey)) {
-          idxBySongKey.set(songTypeKey, { idx: idxVal, songId, type, maxAcc: achievement });
-        } else {
-          const cur = idxBySongKey.get(songTypeKey);
-          if (achievement > cur.maxAcc) cur.maxAcc = achievement;
-        }
-      }
-      diffCount++;
-    });
-    console.log(\`  -> \${d.label} 完成，取得 \${diffCount} 筆\`);
-    if (i < diffs.length - 1) await sleep(300);
-  }
-
-  // 3. 讀取 musicDetail 抓取各譜面遊玩次數（優先處理最近 50 首出現過的歌曲與高分曲）
-  const recentSongSet = new Set(recentPlays.map((p) => \`\${p.songId}::\${p.type}\`));
-  const detailTargets = [...idxBySongKey.entries()]
-    .sort((a, b) => {
-      const aRecent = recentSongSet.has(a[0]) ? 1 : 0;
-      const bRecent = recentSongSet.has(b[0]) ? 1 : 0;
-      if (bRecent !== aRecent) return bRecent - aRecent;
-      return b[1].maxAcc - a[1].maxAcc;
-    })
-    .slice(0, MAX_PLAYCOUNT_SONGS);
-
-  if (detailTargets.length > 0) {
-    console.log(\`[遊玩次數] 準備抓取 \${detailTargets.length} 首曲目的各難度遊玩次數（約需 \${Math.ceil(detailTargets.length * 0.25)} 秒）...\`);
-    const diffClassList = [
-      ['basic', 'music_basic_score_back'],
-      ['advanced', 'music_advanced_score_back'],
-      ['expert', 'music_expert_score_back'],
-      ['master', 'music_master_score_back'],
-      ['remaster', 'music_remaster_score_back'],
-    ];
-    for (let i = 0; i < detailTargets.length; i++) {
-      const [, info] = detailTargets[i];
-      try {
-        const dRes = await fetch(\`/maimai-mobile/record/musicDetail/?idx=\${encodeURIComponent(info.idx)}\`, { credentials: 'include' });
-        if (dRes.ok) {
-          const dHtml = await dRes.text();
-          const dDoc = new DOMParser().parseFromString(dHtml, 'text/html');
-          diffClassList.forEach(([diffKey, clsName]) => {
-            dDoc.querySelectorAll(\`.\${clsName}\`).forEach((blk) => {
-              const pcMatch = blk.textContent.match(/(?:PLAY\\s*COUNT|プレイ回数)\\D*(\\d+)/i);
-              if (!pcMatch) return;
-              const playCount = parseInt(pcMatch[1], 10);
-              if (!Number.isFinite(playCount)) return;
-              const rec = recordMap.get(\`\${info.songId}::\${info.type}::\${diffKey}\`);
-              if (rec) rec.playCount = playCount;
-            });
-          });
-        }
-      } catch {}
-      if ((i + 1) % 20 === 0 || i === detailTargets.length - 1) {
-        console.log(\`  -> 遊玩次數進度：\${i + 1} / \${detailTargets.length}\`);
-      }
-      if (i < detailTargets.length - 1) await sleep(220);
-    }
-  }
-
-  const records = [...recordMap.values()];
-  if (records.length === 0) {
-    console.warn('[maimai DX NET] 未擷取到任何成績，請確認您已登入 maimai DX NET 官網分頁。');
-    return;
-  }
-  const payload = JSON.stringify({
-    schemaVersion: '1.1.0',
-    exportedAt: new Date().toISOString(),
-    source: 'maimaidx-net-console-all',
-    player: { name: playerName, rating: officialRating },
-    records,
-    recentPlays: recentPlays.slice(0, 50),
-  }, null, 2);
-  const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'maimaidx-all-scores.json';
-  a.click();
-  console.log(\`[maimai DX NET 全部完成] 玩家：\${playerName || '未讀取'}｜最佳成績 \${records.length} 筆｜最近紀錄 \${recentPlays.length} 筆，已自動下載 maimaidx-all-scores.json！\`);
-})();`;
-
 const JSON_SCHEMA_EXAMPLE = `{
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
+  "player": { "name": "Eden", "rating": 13924 },
   "records": [
     {
       "songId": "PANDORA PARADOXXX",
       "type": "std",
       "difficulty": "master",
       "achievement": 100.5210,
-      "fcStatus": "ap"
+      "fcStatus": "ap",
+      "playCount": 12
     }
   ]
 }`;
@@ -351,16 +143,86 @@ export const dataTransferModule = {
     importSection.append(modeField, fileField, textField, importActions);
     twoCol.append(exportSection, importSection);
 
-    // 3. maimai DX NET 官網獲取個人成績 JSON 教學區
+    // 3. maimai DX NET 官網獲取個人成績 JSON 教學區（電腦版 Console ＋ 手機／平板書籤小工具）
+    const mobileBookmarkletCode = buildMobileBookmarkletCode();
+    const isLikelyTouch = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
+    let activeGuideTab = isLikelyTouch ? 'mobile' : 'desktop';
+
     const guideSection = createEl('section', 'wf-section wf-panel');
     guideSection.append(
       createEl('h2', '', '如何從官網（maimai DX NET）獲取自己的成績 JSON'),
       createEl(
         'p',
         'wf-meta',
-        '本階段（階段二）採用純前端手動匯入方式，不會索取您的 SEGA ID 帳密或 Cookie。請依以下步驟在自己的瀏覽器從官網匯出成績 JSON 後，再到上方匯入還原：'
+        '全程於您自己的瀏覽器內執行，不索取 SEGA ID 帳密或 Cookie，也不傳送資料至第三方伺服器。請依您的裝置切換下方教學：'
       )
     );
+
+    const guideTabBar = createEl('div', 'wf-inline-controls');
+    const mobileTabBtn = createEl('button', 'wf-button wf-button-sm', '手機／平板版（書籤小工具 Bookmarklet）');
+    mobileTabBtn.type = 'button';
+    const desktopTabBtn = createEl('button', 'wf-button wf-button-sm', '電腦版（F12 Console）');
+    desktopTabBtn.type = 'button';
+    guideTabBar.append(mobileTabBtn, desktopTabBtn);
+
+    // 3A. 手機／平板版面板
+    const mobilePane = createEl('div', 'wf-section');
+
+    const mobileIntro = createEl(
+      'p',
+      'wf-meta wf-notice',
+      '手機與平板不需安裝任何外掛 App！只需將下方程式碼存成瀏覽器書籤，登入官網後點一下書籤，畫面頂端即會立即跳出浮動進度條並自動完整抓取（玩家 ID、最近 50 首、全 5 難度最佳成績與前 100 首遊玩次數），完成後直接點「下載 JSON 檔」或「一鍵複製 JSON」貼回本頁匯入。'
+    );
+
+    const bmWrap = createEl('div', 'wf-field');
+    bmWrap.append(
+      createEl('span', 'wf-field-label', '手機／平板書籤小工具程式碼（完整內嵌版，不受外部腳本限制）')
+    );
+    const bmTextarea = document.createElement('textarea');
+    bmTextarea.className = 'wf-textarea';
+    bmTextarea.readOnly = true;
+    bmTextarea.rows = 5;
+    bmTextarea.value = mobileBookmarkletCode;
+
+    const bmActions = createEl('div', 'wf-actions');
+    const copyBmBtn = createEl('button', 'wf-button', '一鍵複製手機／平板書籤程式碼');
+    copyBmBtn.type = 'button';
+    bmActions.append(copyBmBtn);
+    bmWrap.append(bmTextarea, bmActions);
+
+    const mobileTwoCol = createEl('div', 'wf-two-col');
+
+    const iosCard = createEl('div', 'wf-card');
+    iosCard.append(createEl('h3', '', 'iPhone / iPad（Safari）使用步驟'));
+    const iosSteps = document.createElement('ol');
+    iosSteps.className = 'wf-guide-steps';
+    iosSteps.innerHTML = `
+      <li>先點擊上方「<strong>一鍵複製手機／平板書籤程式碼</strong>」。</li>
+      <li>在 Safari 任意網頁點下方「分享」圖示 → 選擇「<strong>加入書籤</strong>」，名稱改為 <code>匯出 maimai 成績</code> 並儲存。</li>
+      <li>打開書籤清單 → 點右下角「<strong>編輯</strong>」→ 點選剛剛存好的書籤 → <strong>清除原本網址並貼上剛剛複製的 <code>javascript:...</code> 程式碼</strong>，按完成。</li>
+      <li>登入官網（<code>maimaidx-eng.com</code> 或 <code>maimaidx.jp</code>），在登入後任一頁面打開書籤點擊「<strong>匯出 maimai 成績</strong>」即立刻開始抓取！</li>
+      <li>待進度達 100% 後（趕時間可隨時點「略過剩餘遊玩次數，立即輸出」），點「<strong>一鍵複製 JSON</strong>」或「<strong>下載 JSON 檔</strong>」，切回本頁上方匯入即可。</li>
+    `;
+    iosCard.append(iosSteps);
+
+    const androidCard = createEl('div', 'wf-card');
+    androidCard.append(createEl('h3', '', 'Android（Chrome）使用步驟'));
+    const androidSteps = document.createElement('ol');
+    androidSteps.className = 'wf-guide-steps';
+    androidSteps.innerHTML = `
+      <li>先點擊上方「<strong>一鍵複製手機／平板書籤程式碼</strong>」。</li>
+      <li>在 Chrome 任意網頁點右上角 <code>⋮</code> → 點上方星號「<strong>加入書籤</strong>」→ 點底部跳出的「<strong>編輯</strong>」。</li>
+      <li>名稱改為 <code>匯出 maimai 成績</code>，將「<strong>網址</strong>」欄位清空並貼上剛剛複製的 <code>javascript:...</code> 程式碼後返回儲存。</li>
+      <li>登入官網（<code>maimaidx-eng.com</code> 或 <code>maimaidx.jp</code>）後，<strong>點擊 Chrome 上方網址列並輸入「<code>匯出 maimai</code>」</strong>，點選下拉出現<strong>帶星號（★）的書籤項目</strong>即可立刻啟動抓取！（注意：Android Chrome 不能從書籤管理員裡面點，必須從網址列搜尋點擊）。</li>
+      <li>抓取完成後點「<strong>一鍵複製 JSON</strong>」或「<strong>下載 JSON 檔</strong>」，切回本頁上方貼上或選檔匯入即可。</li>
+    `;
+    androidCard.append(androidSteps);
+
+    mobileTwoCol.append(iosCard, androidCard);
+    mobilePane.append(mobileIntro, bmWrap, mobileTwoCol);
+
+    // 3B. 電腦版面板
+    const desktopPane = createEl('div', 'wf-section');
 
     const stepsList = document.createElement('ol');
     stepsList.className = 'wf-guide-steps';
@@ -374,12 +236,12 @@ export const dataTransferModule = {
         在已登入的官網分頁按 <code>F12</code>（或右鍵 → 檢查），切換到 <strong>Console（主控台）</strong> 分頁。若瀏覽器首次貼上程式碼提示禁止貼上，依指示先輸入 <code>allow pasting</code> 後按 Enter 即可。
       </li>
       <li>
-        <strong>貼上一次腳本自動抓完全部 5 種難度</strong>：
-        點選下方「一鍵複製全難度擷取腳本」按鈕，貼入 Console 並按 Enter。腳本會自動依序讀取 <code>BASIC</code>、<code>ADVANCED</code>、<code>EXPERT</code>、<code>MASTER</code>、<code>Re:MASTER</code> 所有已遊玩譜面成績（約需 2～5 秒），完成後自動下載成單一檔案 <code>maimaidx-all-scores.json</code>。
+        <strong>貼上一次腳本自動抓完全部成績、最近 50 首與遊玩次數</strong>：
+        點選下方「一鍵複製全難度擷取腳本」按鈕，貼入 Console 並按 Enter。腳本會自動讀取玩家名稱、最近 50 首遊玩紀錄、<code>BASIC</code>～<code>Re:MASTER</code> 全部 5 個難度與前 100 首曲目的各譜面遊玩次數，完成後自動下載 <code>maimaidx-all-scores.json</code>。
       </li>
       <li>
         <strong>回到本頁一次匯入還原</strong>：
-        在上方「匯入成績還原」區塊選取剛剛下載的 <code>maimaidx-all-scores.json</code>，點擊「執行匯入還原」即可一次更新全部譜面成績與 B50！
+        在上方「匯入成績還原」區塊選取剛剛下載的 <code>maimaidx-all-scores.json</code>，點擊「執行匯入還原」即可一次更新全部譜面成績、B50 與成績分析！
       </li>
     `;
 
@@ -388,20 +250,41 @@ export const dataTransferModule = {
       createEl(
         'span',
         'wf-field-label',
-        'maimai DX NET 全難度一次擷取腳本（僅同網域讀取您已登入的 5 個難度成績頁並於本機下載 JSON，不傳送任何外部請求）'
+        'maimai DX NET 電腦版 Console 全難度擷取腳本（不傳送任何外部請求）'
       )
     );
     const scriptTextarea = document.createElement('textarea');
     scriptTextarea.className = 'wf-textarea';
     scriptTextarea.readOnly = true;
     scriptTextarea.rows = 10;
-    scriptTextarea.value = MAIMAI_NET_CONSOLE_SCRIPT;
+    scriptTextarea.value = DESKTOP_CONSOLE_SCRIPT;
 
     const scriptActions = createEl('div', 'wf-actions');
     const copyScriptBtn = createEl('button', 'wf-button', '一鍵複製全難度擷取腳本');
     copyScriptBtn.type = 'button';
     scriptActions.append(copyScriptBtn);
     scriptWrap.append(scriptTextarea, scriptActions);
+    desktopPane.append(stepsList, scriptWrap);
+
+    function syncGuideTabs() {
+      const isMobile = activeGuideTab === 'mobile';
+      mobilePane.hidden = !isMobile;
+      desktopPane.hidden = isMobile;
+      mobileTabBtn.classList.toggle('is-active-tab', isMobile);
+      desktopTabBtn.classList.toggle('is-active-tab', !isMobile);
+      mobileTabBtn.setAttribute('aria-pressed', String(isMobile));
+      desktopTabBtn.setAttribute('aria-pressed', String(!isMobile));
+    }
+
+    mobileTabBtn.addEventListener('click', () => {
+      activeGuideTab = 'mobile';
+      syncGuideTabs();
+    });
+    desktopTabBtn.addEventListener('click', () => {
+      activeGuideTab = 'desktop';
+      syncGuideTabs();
+    });
+    syncGuideTabs();
 
     const schemaDetails = document.createElement('details');
     schemaDetails.className = 'wf-song-item';
@@ -413,7 +296,7 @@ export const dataTransferModule = {
       createEl(
         'p',
         'wf-meta',
-        '必填欄位：songId（曲名）、type（"dx" 或 "std"）、difficulty（"basic" / "advanced" / "expert" / "master" / "remaster"）、achievement（0～101 數值）；選填：fcStatus（"" / "fc" / "fc+" / "ap" / "ap+"）。'
+        '必填欄位：songId（曲名）、type（"dx" 或 "std"）、difficulty（"basic" / "advanced" / "expert" / "master" / "remaster"）、achievement（0～101 數值）；選填：fcStatus、playCount、player、recentPlays。'
       )
     );
     const schemaPre = document.createElement('pre');
@@ -425,10 +308,10 @@ export const dataTransferModule = {
     const securityNote = createEl(
       'p',
       'wf-meta wf-notice',
-      '安全提醒：請勿將 SEGA ID 帳號、密碼或登入 Cookie 提供給來源不明的網站。上述腳本僅在您本機瀏覽器讀取當頁 HTML 並下載為 JSON 檔案，不會連線至任何第三方伺服器。'
+      '安全提醒：請勿將 SEGA ID 帳號、密碼或登入 Cookie 提供給來源不明的網站。上述電腦腳本與手機書籤皆僅於您本機瀏覽器讀取當頁資料並產出 JSON，不會連線至任何第三方伺服器。'
     );
 
-    guideSection.append(stepsList, scriptWrap, schemaDetails, securityNote);
+    guideSection.append(guideTabBar, mobilePane, desktopPane, schemaDetails, securityNote);
 
     // 4. 範例測試成績與本機重置
     const sampleSection = createEl('section', 'wf-section wf-panel');
@@ -551,14 +434,25 @@ export const dataTransferModule = {
       fileInput.value = '';
     });
 
+    copyBmBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(mobileBookmarkletCode);
+        setFeedback('已複製手機／平板書籤程式碼（javascript:...），請依下方步驟貼入瀏覽器書籤網址欄。');
+      } catch {
+        bmTextarea.select();
+        document.execCommand('copy');
+        setFeedback('已複製手機／平板書籤程式碼。');
+      }
+    });
+
     copyScriptBtn.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(MAIMAI_NET_CONSOLE_SCRIPT);
-        setFeedback('已複製全難度一次擷取腳本，請至已登入的 maimai DX NET 任一頁面 Console 貼上執行。');
+        await navigator.clipboard.writeText(DESKTOP_CONSOLE_SCRIPT);
+        setFeedback('已複製電腦版全難度擷取腳本，請至已登入的 maimai DX NET 任一頁面 Console 貼上執行。');
       } catch {
         scriptTextarea.select();
         document.execCommand('copy');
-        setFeedback('已複製全難度一次擷取腳本。');
+        setFeedback('已複製電腦版全難度擷取腳本。');
       }
     });
 
