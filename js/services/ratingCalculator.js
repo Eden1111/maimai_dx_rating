@@ -4,6 +4,7 @@ import {
   getSheetVersionForRegion,
   makeSheetKey,
 } from './dxdataService.js';
+import { normalizeForSearch } from '../utils/zhConverter.js';
 
 export const FC_STATUS_OPTIONS = Object.freeze([
   { value: '', label: '無' },
@@ -12,6 +13,24 @@ export const FC_STATUS_OPTIONS = Object.freeze([
   { value: 'ap', label: 'AP' },
   { value: 'ap+', label: 'AP+' },
 ]);
+
+export const B50_FC_FILTER_OPTIONS = Object.freeze([
+  { value: '', label: '全部成績（不限狀態）' },
+  { value: 'fc-up', label: '僅 FC 以上（FC / FC+ / AP / AP+）' },
+  { value: 'fc+-up', label: '僅 FC+ 以上（FC+ / AP / AP+）' },
+  { value: 'ap-up', label: '僅 AP 以上（AP / AP+）' },
+  { value: 'ap+-only', label: '僅 AP+' },
+  { value: 'fc-only', label: '僅純 FC' },
+  { value: 'ap-only', label: '僅純 AP' },
+]);
+
+const DIFF_DISPLAY = Object.freeze({
+  basic: 'BASIC',
+  advanced: 'ADVANCED',
+  expert: 'EXPERT',
+  master: 'MASTER',
+  remaster: 'Re:MASTER',
+});
 
 /**
  * maimai DX 標準 Rating 階級係數表（現行 PRiSM / BUDDiES PLUS 規則）
@@ -49,12 +68,32 @@ export function normalizeFcStatus(status) {
   return '';
 }
 
+export function matchesFcFilter(fcStatus, fcFilter) {
+  if (!fcFilter) return true;
+  const norm = normalizeFcStatus(fcStatus);
+  switch (fcFilter) {
+    case 'fc-up':
+      return norm === 'fc' || norm === 'fc+' || norm === 'ap' || norm === 'ap+';
+    case 'fc+-up':
+      return norm === 'fc+' || norm === 'ap' || norm === 'ap+';
+    case 'ap-up':
+      return norm === 'ap' || norm === 'ap+';
+    case 'ap+-only':
+      return norm === 'ap+';
+    case 'fc-only':
+      return norm === 'fc';
+    case 'ap-only':
+      return norm === 'ap';
+    default:
+      return true;
+  }
+}
+
 export function getRankInfo(achievement) {
   const num = Number(achievement);
   if (!Number.isFinite(num) || num < 0) {
     return { rank: 'D', factor: 0 };
   }
-  // 量化至小數點後四位避免浮點比較誤差（如 100.4999）
   const rounded = Math.round(num * 10000) / 10000;
   for (const row of RATING_COEFFICIENTS) {
     if (rounded >= row.min) {
@@ -92,7 +131,6 @@ export function calculateSingleRating({
   const cappedAchievement = Math.min(clampedAcc, 100.5);
   const { rank, factor } = getRankInfo(clampedAcc);
 
-  // 使用整數運算避免 IEEE-754 浮點誤差
   const intConstant = Math.round(constNum * 10);
   const intAcc = Math.round(cappedAchievement * 10000);
   const intFactor = Math.round(factor * 10);
@@ -113,7 +151,134 @@ export function calculateSingleRating({
 }
 
 /**
- * 依據目前區域與現行版本規則，將個人成績自動分類為 B35（舊版）與 B15（現行版）並計算總分。
+ * 將目前啟用中的條件篩選整理為易讀摘要文字（供介面與匯出 B50 圖片顯示）
+ */
+export function describeB50Filters(filters = {}) {
+  if (!filters || typeof filters !== 'object') return '';
+  const parts = [];
+
+  if (filters.fcFilter) {
+    const found = B50_FC_FILTER_OPTIONS.find((o) => o.value === filters.fcFilter);
+    parts.push(found ? found.label.split('（')[0] : filters.fcFilter);
+  }
+  if (filters.keyword && String(filters.keyword).trim()) {
+    parts.push(`關鍵字「${String(filters.keyword).trim()}」`);
+  }
+  if (filters.category) {
+    parts.push(
+      filters.category === '__FAVORITES__' ? '我的最愛' : `分類：${filters.category}`
+    );
+  }
+  if (filters.chartType) {
+    parts.push(`類型：${String(filters.chartType).toUpperCase()}`);
+  }
+  if (Array.isArray(filters.difficulties) && filters.difficulties.length > 0) {
+    const labels = filters.difficulties.map((d) => DIFF_DISPLAY[d] || d.toUpperCase());
+    parts.push(`難度：${labels.join(' / ')}`);
+  }
+  if (Array.isArray(filters.versions) && filters.versions.length > 0) {
+    parts.push(`版本：${filters.versions.join(', ')}`);
+  }
+  if (filters.minConst !== '' && filters.minConst !== undefined && filters.minConst !== null ||
+      filters.maxConst !== '' && filters.maxConst !== undefined && filters.maxConst !== null) {
+    const minTxt = filters.minConst !== '' && filters.minConst !== undefined && filters.minConst !== null ? filters.minConst : '不限';
+    const maxTxt = filters.maxConst !== '' && filters.maxConst !== undefined && filters.maxConst !== null ? filters.maxConst : '不限';
+    parts.push(`定數：${minTxt}～${maxTxt}`);
+  }
+  if (filters.minBpm !== '' && filters.minBpm !== undefined && filters.minBpm !== null ||
+      filters.maxBpm !== '' && filters.maxBpm !== undefined && filters.maxBpm !== null) {
+    const minTxt = filters.minBpm !== '' && filters.minBpm !== undefined && filters.minBpm !== null ? filters.minBpm : '不限';
+    const maxTxt = filters.maxBpm !== '' && filters.maxBpm !== undefined && filters.maxBpm !== null ? filters.maxBpm : '不限';
+    parts.push(`BPM：${minTxt}～${maxTxt}`);
+  }
+
+  return parts.join('｜');
+}
+
+function recordMatchesCustomFilters({
+  record,
+  sheet,
+  song,
+  sheetVersion,
+  sheetConstant,
+  filters,
+  normKeyword,
+  favoritesStore,
+  songMetaService,
+}) {
+  if (!filters) return true;
+
+  // 1. FC / AP 狀態篩選
+  if (filters.fcFilter && !matchesFcFilter(record.fcStatus, filters.fcFilter)) {
+    return false;
+  }
+
+  // 2. 分類／我的最愛篩選
+  if (filters.category) {
+    if (filters.category === '__FAVORITES__') {
+      const isFav =
+        favoritesStore &&
+        (favoritesStore.isSongFavorite(sheet.songId) || favoritesStore.isSheetFavorite(sheet.key));
+      if (!isFav) return false;
+    } else if (sheet.category !== filters.category) {
+      return false;
+    }
+  }
+
+  // 3. 譜面類型（DX / STD）
+  if (filters.chartType && sheet.type !== filters.chartType) {
+    return false;
+  }
+
+  // 4. 多選難度
+  if (Array.isArray(filters.difficulties) && filters.difficulties.length > 0) {
+    if (!filters.difficulties.includes(sheet.difficulty)) return false;
+  }
+
+  // 5. 多選版本
+  if (Array.isArray(filters.versions) && filters.versions.length > 0) {
+    if (!filters.versions.includes(sheetVersion)) return false;
+  }
+
+  // 6. 定數區間
+  if (filters.minConst !== '' && filters.minConst !== undefined && filters.minConst !== null) {
+    const minC = Number(filters.minConst);
+    if (Number.isFinite(minC) && sheetConstant < minC) return false;
+  }
+  if (filters.maxConst !== '' && filters.maxConst !== undefined && filters.maxConst !== null) {
+    const maxC = Number(filters.maxConst);
+    if (Number.isFinite(maxC) && sheetConstant > maxC) return false;
+  }
+
+  // 7. BPM 區間
+  if (filters.minBpm !== '' && filters.minBpm !== undefined && filters.minBpm !== null) {
+    const minB = Number(filters.minBpm);
+    if (Number.isFinite(minB) && (sheet.bpm === null || sheet.bpm < minB)) return false;
+  }
+  if (filters.maxBpm !== '' && filters.maxBpm !== undefined && filters.maxBpm !== null) {
+    const maxB = Number(filters.maxBpm);
+    if (Number.isFinite(maxB) && (sheet.bpm === null || sheet.bpm > maxB)) return false;
+  }
+
+  // 8. 關鍵字（支援繁簡與日文漢字互通：曲名／曲師／譜師／別名／譜面標籤）
+  if (normKeyword) {
+    const basicHit = normalizeForSearch(
+      `${sheet.songTitle} ${sheet.artist} ${sheet.noteDesigner || ''}`
+    ).includes(normKeyword);
+    if (!basicHit) {
+      const aliases = songMetaService && song ? songMetaService.getAllAliasesForSong(song) : [];
+      const aliasHit = aliases.some((al) => normalizeForSearch(al).includes(normKeyword));
+      const tags = songMetaService ? songMetaService.getAllTagsForSheet(sheet) : [];
+      const tagHit = tags.some((tg) => normalizeForSearch(tg).includes(normKeyword));
+      if (!aliasHit && !tagHit) return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * 依據區域、現行版本規則與（可選）自訂篩選條件，計算 B50（支援標準 B35+B15 或合併 Best 50 模式）。
  * 宴會場（utage）譜面一律排除於 B50 計算之外。
  */
 export function computeB50({
@@ -123,18 +288,27 @@ export function computeB50({
   currentVersionOverride = '',
   b15VersionScope = 'current-and-prev',
   apBonusEnabled = true,
+  filters = null,
+  layoutMode = 'standard', // 'standard' (B35 + B15) | 'combined-50' (合併取前 50 首)
+  favoritesStore = null,
+  songMetaService = null,
 }) {
-  const { autoCurrentVersion, currentVersion, previousVersion, newerVersions, b15Versions } =
+  const { autoCurrentVersion, currentVersion, previousVersion, b15Versions } =
     getB15VersionsForRegion(dataset, region, {
       currentVersionOverride,
       scope: b15VersionScope,
     });
   const b15VersionSet = new Set(b15Versions);
+  const filterSummary = describeB50Filters(filters);
+  const isFiltered = Boolean(filterSummary);
+  const normKeyword = filters?.keyword ? normalizeForSearch(filters.keyword) : '';
 
   const oldPool = [];
   const newPool = [];
+  const allPool = [];
   const unmatched = [];
   let excludedUtageCount = 0;
+  let filteredOutCount = 0;
 
   for (const record of records || []) {
     if (!record) continue;
@@ -157,6 +331,26 @@ export function computeB50({
 
     const sheetVersion = getSheetVersionForRegion(sheet, region);
     const sheetConstant = getSheetConstantForRegion(sheet, region);
+    const song = dataset?.songById?.get(sheet.songId) || null;
+
+    if (
+      isFiltered &&
+      !recordMatchesCustomFilters({
+        record,
+        sheet,
+        song,
+        sheetVersion,
+        sheetConstant,
+        filters,
+        normKeyword,
+        favoritesStore,
+        songMetaService,
+      })
+    ) {
+      filteredOutCount += 1;
+      continue;
+    }
+
     const calc = calculateSingleRating({
       constant: sheetConstant,
       achievement: record.achievement,
@@ -187,6 +381,7 @@ export function computeB50({
       updatedAt: record.updatedAt || '',
     };
 
+    allPool.push(entry);
     if (entry.isNewVersion) {
       newPool.push(entry);
     } else {
@@ -203,31 +398,46 @@ export function computeB50({
 
   oldPool.sort(sortEntries);
   newPool.sort(sortEntries);
+  allPool.sort(sortEntries);
 
   const b35 = oldPool.slice(0, 35);
   const b35Overflow = oldPool.slice(35);
   const b15 = newPool.slice(0, 15);
   const b15Overflow = newPool.slice(15);
 
+  const combined50 = allPool.slice(0, 50);
+  const combinedOverflow = allPool.slice(50);
+
   const b35Total = b35.reduce((sum, item) => sum + item.rating, 0);
   const b15Total = b15.reduce((sum, item) => sum + item.rating, 0);
-  const totalRating = b35Total + b15Total;
+  const combinedTotal = combined50.reduce((sum, item) => sum + item.rating, 0);
+
+  const effectiveLayoutMode = layoutMode === 'combined-50' ? 'combined-50' : 'standard';
+  const totalRating = effectiveLayoutMode === 'combined-50' ? combinedTotal : b35Total + b15Total;
 
   return {
     region,
     autoCurrentVersion,
     currentVersion,
     previousVersion,
-    newerVersions,
     b15VersionScope,
     b15Versions,
     apBonusEnabled,
+    layoutMode: effectiveLayoutMode,
+    isFiltered,
+    filterSummary,
+    matchedRecordCount: allPool.length,
+    filteredOutCount,
     b35,
     b35Overflow,
     b15,
     b15Overflow,
     b35Total,
     b15Total,
+    combined50,
+    combinedOverflow,
+    combinedTotal,
+    combinedFloor: combined50.length >= 50 ? combined50[combined50.length - 1].rating : 0,
     totalRating,
     b35Floor: b35.length >= 35 ? b35[b35.length - 1].rating : 0,
     b15Floor: b15.length >= 15 ? b15[b15.length - 1].rating : 0,

@@ -190,23 +190,29 @@ function drawDefaultHeader(ctx, rect, b50, options, theme) {
   ctx.fillStyle = palette.textPrimary;
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
-  ctx.font = `700 28px ${typography.fontFamily}`;
-  ctx.fillText(`maimai DX B50 Summary`, x + 22, y + 18);
+  ctx.font = `700 26px ${typography.fontFamily}`;
+  const headerTitle = b50.isFiltered
+    ? 'maimai DX Filtered B50'
+    : 'maimai DX B50 Summary';
+  ctx.fillText(headerTitle, x + 22, y + 14);
 
-  ctx.font = `600 18px ${typography.fontFamily}`;
+  ctx.font = `600 17px ${typography.fontFamily}`;
   ctx.fillStyle = palette.textSecondary;
-  ctx.fillText(truncateText(ctx, `玩家：${playerLabel}`, w * 0.45), x + 22, y + 58);
+  ctx.fillText(truncateText(ctx, `玩家：${playerLabel}`, w * 0.45), x + 22, y + 48);
+
+  const metaInfo =
+    b50.layoutMode === 'combined-50'
+      ? `區域：${String(b50.region || 'intl').toUpperCase()}｜分組：合併取前 50 首`
+      : `區域：${String(b50.region || 'intl').toUpperCase()}｜B15 版本：${b15VerText}`;
 
   ctx.font = `400 14px ${typography.fontFamily}`;
-  ctx.fillText(
-    truncateText(
-      ctx,
-      `區域：${String(b50.region || 'intl').toUpperCase()}｜B15 版本：${b15VerText}`,
-      w * 0.62
-    ),
-    x + 22,
-    y + 88
-  );
+  ctx.fillText(truncateText(ctx, metaInfo, w * 0.60), x + 22, y + 74);
+
+  if (b50.isFiltered && b50.filterSummary) {
+    ctx.fillStyle = palette.textPrimary;
+    ctx.font = `600 13px ${typography.fontFamily}`;
+    ctx.fillText(truncateText(ctx, `篩選條件：${b50.filterSummary}`, w * 0.62), x + 22, y + 98);
+  }
 
   // 右側總 Rating 與分項摘要框
   const statBoxW = 420;
@@ -230,7 +236,7 @@ function drawDefaultHeader(ctx, rect, b50, options, theme) {
   ctx.font = `700 40px ${typography.monoFamily}`;
   ctx.fillText(String(b50.totalRating), statBoxX + 18, statBoxY + 34);
 
-  // B35 / B15 小計
+  // B35 / B15 或合併模式小計
   const splitX = statBoxX + 195;
   ctx.beginPath();
   ctx.moveTo(splitX, statBoxY + 14);
@@ -241,16 +247,25 @@ function drawDefaultHeader(ctx, rect, b50, options, theme) {
 
   ctx.fillStyle = palette.textPrimary;
   ctx.font = `600 16px ${typography.fontFamily}`;
-  ctx.fillText(`B35 舊版：${b50.b35Total}`, splitX + 16, statBoxY + 18);
-  ctx.fillText(`B15 現行：${b50.b15Total}`, splitX + 16, statBoxY + 46);
+  if (b50.layoutMode === 'combined-50') {
+    const cnt = (b50.combined50 || []).length;
+    ctx.fillText(`入榜曲數：${cnt} / 50`, splitX + 16, statBoxY + 18);
+    ctx.fillText(`符合條件：${b50.matchedRecordCount || cnt} 筆`, splitX + 16, statBoxY + 46);
+    ctx.fillStyle = palette.textSecondary;
+    ctx.font = `400 12px ${typography.fontFamily}`;
+    ctx.fillText(`B50 地板：${b50.combinedFloor || 0}`, splitX + 16, statBoxY + 70);
+  } else {
+    ctx.fillText(`B35 舊版：${b50.b35Total}`, splitX + 16, statBoxY + 18);
+    ctx.fillText(`B15 現行：${b50.b15Total}`, splitX + 16, statBoxY + 46);
 
-  ctx.fillStyle = palette.textSecondary;
-  ctx.font = `400 12px ${typography.fontFamily}`;
-  ctx.fillText(
-    `地板：B35 ${b50.b35Floor} / B15 ${b50.b15Floor}`,
-    splitX + 16,
-    statBoxY + 70
-  );
+    ctx.fillStyle = palette.textSecondary;
+    ctx.font = `400 12px ${typography.fontFamily}`;
+    ctx.fillText(
+      `地板：B35 ${b50.b35Floor} / B15 ${b50.b15Floor}`,
+      splitX + 16,
+      statBoxY + 70
+    );
+  }
 }
 
 function drawDefaultCard(ctx, rect, item, rankNumber, theme) {
@@ -358,7 +373,10 @@ function drawDefaultFooter(ctx, rect, b50, options, theme) {
 /**
  * 計算畫布總尺寸（邏輯像素，未乘 scale）
  */
-export function calculateB50CanvasMetrics(theme = DEFAULT_WIREFRAME_THEME) {
+export function calculateB50CanvasMetrics(
+  theme = DEFAULT_WIREFRAME_THEME,
+  layoutMode = 'standard'
+) {
   const {
     padding,
     columns,
@@ -374,6 +392,21 @@ export function calculateB50CanvasMetrics(theme = DEFAULT_WIREFRAME_THEME) {
 
   const contentWidth = columns * cardWidth + (columns - 1) * gapX;
   const width = padding * 2 + contentWidth;
+
+  if (layoutMode === 'combined-50') {
+    const rows50 = Math.ceil(50 / columns);
+    const grid50H = rows50 * cardHeight + (rows50 - 1) * gapY;
+    const height =
+      padding +
+      headerHeight +
+      sectionGap +
+      sectionTitleHeight +
+      grid50H +
+      sectionGap +
+      footerHeight +
+      padding;
+    return { width, height, contentWidth, grid50H };
+  }
 
   const b35Rows = Math.ceil(35 / columns);
   const b15Rows = Math.ceil(15 / columns);
@@ -398,18 +431,12 @@ export function calculateB50CanvasMetrics(theme = DEFAULT_WIREFRAME_THEME) {
 
 /**
  * 將 computeB50() 的結果渲染至指定（或新建的）HTMLCanvasElement
- * @param {object} b50 - computeB50() 回傳結果
- * @param {object} [options]
- * @param {string} [options.themeId='wireframe-basic']
- * @param {string} [options.playerName='']
- * @param {string} [options.siteTitle='']
- * @param {HTMLCanvasElement} [options.canvas]
- * @returns {HTMLCanvasElement}
  */
 export function renderB50ToCanvas(b50, options = {}) {
   const theme = getB50ImageThemeById(options.themeId);
   const { layout, palette, typography, hooks } = theme;
-  const metrics = calculateB50CanvasMetrics(theme);
+  const layoutMode = b50?.layoutMode === 'combined-50' ? 'combined-50' : 'standard';
+  const metrics = calculateB50CanvasMetrics(theme, layoutMode);
 
   const canvas = options.canvas || document.createElement('canvas');
   canvas.width = Math.round(metrics.width * layout.scale);
@@ -471,23 +498,32 @@ export function renderB50ToCanvas(b50, options = {}) {
     cursorY += totalRows * layout.cardHeight + (totalRows - 1) * layout.gapY + layout.sectionGap;
   };
 
-  // 3. B35 舊版本區塊
-  drawGridSection(
-    `Best 35（舊版本）  小計：${b50.b35Total}（${b50.b35.length} / 35）`,
-    b50.b35 || [],
-    35
-  );
+  if (layoutMode === 'combined-50') {
+    const items50 = b50.combined50 || [];
+    drawGridSection(
+      `Best 50（合併前 50 首）  總計：${b50.totalRating}（${items50.length} / 50）`,
+      items50,
+      50
+    );
+  } else {
+    // 3. B35 舊版本區塊
+    drawGridSection(
+      `Best 35（舊版本）  小計：${b50.b35Total}（${b50.b35.length} / 35）`,
+      b50.b35 || [],
+      35
+    );
 
-  // 4. B15 現行版本區塊
-  const b15VerLabel =
-    Array.isArray(b50.b15Versions) && b50.b15Versions.length > 0
-      ? b50.b15Versions.join(' + ')
-      : b50.currentVersion || '-';
-  drawGridSection(
-    `Best 15（現行版本：${b15VerLabel}）  小計：${b50.b15Total}（${b50.b15.length} / 15）`,
-    b50.b15 || [],
-    15
-  );
+    // 4. B15 現行版本區塊
+    const b15VerLabel =
+      Array.isArray(b50.b15Versions) && b50.b15Versions.length > 0
+        ? b50.b15Versions.join(' + ')
+        : b50.currentVersion || '-';
+    drawGridSection(
+      `Best 15（現行版本：${b15VerLabel}）  小計：${b50.b15Total}（${b50.b15.length} / 15）`,
+      b50.b15 || [],
+      15
+    );
+  }
 
   // 5. 頁尾
   const footerRect = {

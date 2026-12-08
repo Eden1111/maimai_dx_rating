@@ -2,6 +2,7 @@ import { eventBus } from '../core/eventBus.js';
 
 export const DXDATA_API_URL = 'https://miruku.dxrating.net/api/v1/dxdata';
 export const FALLBACK_DATA_URL = './data/songs-fallback.json';
+export const INTL_OVERRIDES_URL = './data/intl-version-overrides.json';
 export const CACHE_STORAGE_KEY = 'dx_tool_dxdata_cache_v4';
 const LEGACY_CACHE_KEYS = [
   'dx_tool_dxdata_cache_v1',
@@ -10,6 +11,42 @@ const LEGACY_CACHE_KEYS = [
 ];
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 小時
 const FETCH_TIMEOUT_MS = 12000;
+
+// 內建國際服版本差異預設表（與 data/intl-version-overrides.json 同步，離線／測試環境亦可直接使用）
+const DEFAULT_INTL_OVERRIDES = {
+  intlMajorCurrentVersion: 'CiRCLE PLUS',
+  intlExcludedUnreleasedVersions: ['MAGiCAL'],
+  intlSongVersionOverrides: {
+    '魔法仕掛けのファンタジア': 'CiRCLE PLUS',
+  },
+};
+
+let activeIntlOverrides = {
+  intlMajorCurrentVersion: DEFAULT_INTL_OVERRIDES.intlMajorCurrentVersion,
+  intlExcludedUnreleasedVersions: [...DEFAULT_INTL_OVERRIDES.intlExcludedUnreleasedVersions],
+  intlSongVersionOverrides: { ...DEFAULT_INTL_OVERRIDES.intlSongVersionOverrides },
+};
+
+export function setIntlVersionOverrides(overrides) {
+  if (!overrides || typeof overrides !== 'object') return;
+  activeIntlOverrides = {
+    intlMajorCurrentVersion:
+      typeof overrides.intlMajorCurrentVersion === 'string'
+        ? overrides.intlMajorCurrentVersion.trim()
+        : DEFAULT_INTL_OVERRIDES.intlMajorCurrentVersion,
+    intlExcludedUnreleasedVersions: Array.isArray(overrides.intlExcludedUnreleasedVersions)
+      ? overrides.intlExcludedUnreleasedVersions.map((v) => String(v || '').trim()).filter(Boolean)
+      : [...DEFAULT_INTL_OVERRIDES.intlExcludedUnreleasedVersions],
+    intlSongVersionOverrides:
+      overrides.intlSongVersionOverrides && typeof overrides.intlSongVersionOverrides === 'object'
+        ? { ...DEFAULT_INTL_OVERRIDES.intlSongVersionOverrides, ...overrides.intlSongVersionOverrides }
+        : { ...DEFAULT_INTL_OVERRIDES.intlSongVersionOverrides },
+  };
+}
+
+export function getIntlVersionOverrides() {
+  return activeIntlOverrides;
+}
 
 const STANDARD_DIFFICULTIES = new Set(['basic', 'advanced', 'expert', 'master', 'remaster']);
 
@@ -307,8 +344,25 @@ export function hydrateDxData(compact, meta) {
 }
 
 export function getSheetVersionForRegion(sheet, region) {
-  if (region === 'intl' && sheet.intlVersion) {
-    return sheet.intlVersion;
+  if (region === 'intl') {
+    // 1. 優先套用已知的國際服特例曲目引入版本覆寫（如 魔法仕掛けのファンタジア -> CiRCLE PLUS）
+    const songOverride =
+      activeIntlOverrides.intlSongVersionOverrides[sheet.songId] ||
+      activeIntlOverrides.intlSongVersionOverrides[sheet.songTitle];
+    if (songOverride) return songOverride;
+
+    // 2. 次優先套用 dxdata 自帶的 regionOverrides.intl.version
+    if (sheet.intlVersion) return sheet.intlVersion;
+
+    // 3. 若該譜面已於國際服開放，但標註的是尚未於國際服正式上線的日服新版本（如 MAGiCAL 先行活動曲），
+    //    在國際服下應視為目前國際服大版本（CiRCLE PLUS）引入
+    if (
+      sheet.regions?.intl &&
+      activeIntlOverrides.intlMajorCurrentVersion &&
+      activeIntlOverrides.intlExcludedUnreleasedVersions.includes(sheet.version)
+    ) {
+      return activeIntlOverrides.intlMajorCurrentVersion;
+    }
   }
   if (region === 'jp' && sheet.jpVersion) {
     return sheet.jpVersion;
@@ -334,7 +388,6 @@ export function getAvailableVersionsForRegion(dataset, region) {
     }
   }
   const ordered = dataset.versions.filter((v) => present.has(v));
-  // 補充任何未列於 versions 清單中的版本（例如剛釋出的最新先行版本，放在時間軸最後方＝最新）
   for (const ver of present) {
     if (!ordered.includes(ver)) ordered.push(ver);
   }
@@ -347,21 +400,13 @@ export function getLatestVersionForRegion(dataset, region) {
     return dataset.versions[dataset.versions.length - 1] || '';
   }
 
-  // 在完整線上曲庫中（> 200 首），若國際服最新列出的版本僅含極少數活動先行曲（如 KoP 先行曲 < 10 首），
-  // 則以曲目數達標的版本作為國際服「現行基準版本」，同時保留那些更晚釋出的先行曲於 B15 內。
-  if (region === 'intl' && dataset.songs.length > 200 && available.length > 1) {
-    const songCountByVer = new Map();
-    for (const song of dataset.songs) {
-      const versForSong = new Set();
-      for (const sheet of song.sheets) {
-        if (sheet.isUtage || !sheet.regions.intl) continue;
-        const ver = getSheetVersionForRegion(sheet, 'intl');
-        if (ver) versForSong.add(ver);
-      }
-      versForSong.forEach((v) => songCountByVer.set(v, (songCountByVer.get(v) || 0) + 1));
-    }
-    const majorLatest = available.find((v) => (songCountByVer.get(v) || 0) >= 10);
-    if (majorLatest) return majorLatest;
+  // 國際服優先對應明確設定之現行大版本（若該版本存在於曲庫中，例如 CiRCLE PLUS）
+  if (
+    region === 'intl' &&
+    activeIntlOverrides.intlMajorCurrentVersion &&
+    available.includes(activeIntlOverrides.intlMajorCurrentVersion)
+  ) {
+    return activeIntlOverrides.intlMajorCurrentVersion;
   }
 
   return available[0];
@@ -369,9 +414,9 @@ export function getLatestVersionForRegion(dataset, region) {
 
 /**
  * 依據區域、手動現行版本覆寫與範圍模式，計算應歸入 B15 的版本清單。
- * - 預設模式 'current-and-prev' 包含「當前版本 + 上一個版本」
- * - 任何於版本時間軸上「比當前版本更新」的先行版本（例如國際服提早收錄日服新版本 KoP 曲目）
- *   一律歸入 B15，絕不誤判為 B35 舊版本。
+ * - 嚴格只取「當前所選基準版本 ＋ 上一個版本」（scope === 'current-and-prev'）或「僅當前版本」（scope === 'current-only'）。
+ * - 當使用者手動選擇舊版本時，絕不會將更晚推出的未來版本納入 B15。
+ * - 國際服的少數跨版本先行曲（如 魔法仕掛けのファンタジア）已於 getSheetVersionForRegion() 正確對應至其國際服實際引入版本（CiRCLE PLUS）。
  */
 export function getB15VersionsForRegion(
   dataset,
@@ -383,7 +428,6 @@ export function getB15VersionsForRegion(
       autoCurrentVersion: '',
       currentVersion: currentVersionOverride || '',
       previousVersion: '',
-      newerVersions: [],
       b15Versions: currentVersionOverride ? [currentVersionOverride] : [],
     };
   }
@@ -395,13 +439,7 @@ export function getB15VersionsForRegion(
       ? currentVersionOverride
       : currentVersionOverride || autoCurrentVersion;
 
-  // 建立完整的最新到最舊時間軸（合併 dataset.versions 與任何尚未列入的先行版本）
-  const timelineDesc = [...available];
   const fullVersionsDesc = [...dataset.versions].reverse();
-  for (const ver of fullVersionsDesc) {
-    if (!timelineDesc.includes(ver)) timelineDesc.push(ver);
-  }
-
   let previousVersion = '';
   const curAvailIdx = available.indexOf(currentVersion);
   if (curAvailIdx >= 0 && curAvailIdx + 1 < available.length) {
@@ -413,23 +451,16 @@ export function getB15VersionsForRegion(
     }
   }
 
-  // 所有比現行基準版本更新的先行版本（例如國際服在 CiRCLE PLUS 期間收錄的 MAGiCAL 先行曲）
-  const newerVersions = curAvailIdx > 0 ? available.slice(0, curAvailIdx) : [];
-
   const b15Versions = [];
   if (currentVersion) b15Versions.push(currentVersion);
   if (scope !== 'current-only' && previousVersion && !b15Versions.includes(previousVersion)) {
     b15Versions.push(previousVersion);
-  }
-  for (const nv of newerVersions) {
-    if (!b15Versions.includes(nv)) b15Versions.push(nv);
   }
 
   return {
     autoCurrentVersion,
     currentVersion,
     previousVersion,
-    newerVersions,
     b15Versions,
   };
 }
@@ -527,6 +558,16 @@ export class DxDataService {
    * 3. 失敗時回退至本地靜態備援 JSON（./data/songs-fallback.json）
    */
   async load({ forceRefresh = false } = {}) {
+    if (!this._intlOverridesLoaded) {
+      this._intlOverridesLoaded = true;
+      try {
+        const ov = await this._fetchJsonWithTimeout(INTL_OVERRIDES_URL, 3000);
+        setIntlVersionOverrides(ov);
+      } catch {
+        // 離線或測試環境使用內建 DEFAULT_INTL_OVERRIDES
+      }
+    }
+
     if (!forceRefresh && this._memoryDataset && Date.now() - this._memorySavedAt < CACHE_TTL_MS) {
       return this._memoryDataset;
     }

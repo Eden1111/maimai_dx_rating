@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-09",
+  "note": "修正日服與國際服（INTL）版本進度不同或少數活動先行曲引入版本差異。日後國際服正式改版（例如升上 MAGiCAL）時，只需更新此檔或移除對應項目即可。",
+  "intlMajorCurrentVersion": "CiRCLE PLUS",
+  "intlExcludedUnreleasedVersions": ["MAGiCAL"],
+  "intlSongVersionOverrides": {
+    "魔法仕掛けのファンタジア": "CiRCLE PLUS"
+  }
+}

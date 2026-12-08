@@ -3,16 +3,20 @@ import {
   dxdataService,
   getAvailableVersionsForRegion,
   getLatestVersionForRegion,
+  getRegularCategoriesForRegion,
   getSheetConstantForRegion,
   getSheetVersionForRegion,
 } from '../../js/services/dxdataService.js';
 import { settingsStore } from '../../js/services/settingsStore.js';
 import { scoresStore } from '../../js/services/scoresStore.js';
+import { favoritesStore } from '../../js/services/favoritesStore.js';
 import { songMetaService } from '../../js/services/songMetaService.js';
 import { normalizeForSearch } from '../../js/utils/zhConverter.js';
 import {
+  B50_FC_FILTER_OPTIONS,
   calculateSingleRating,
   computeB50,
+  describeB50Filters,
   FC_STATUS_OPTIONS,
 } from '../../js/services/ratingCalculator.js';
 import {
@@ -61,6 +65,21 @@ export const ratingModule = {
     let dataset = dxdataService.getCachedDataset();
     let selectedSheet = null;
     let latestB50 = null;
+
+    // 條件篩選 B50 狀態（包含曲庫查詢的所有篩選條件 ＋ FC/AP ＋ 多選難度與版本 ＋ 分組模式）
+    const b50FilterState = {
+      fcFilter: '',
+      keyword: '',
+      category: '',
+      chartType: '',
+      difficulties: [], // string[]
+      versions: [], // string[]
+      minConst: '',
+      maxConst: '',
+      minBpm: '',
+      maxBpm: '',
+      layoutMode: 'standard', // 'standard' | 'combined-50'
+    };
 
     const pageEl = createEl('div', 'wf-page');
 
@@ -209,10 +228,185 @@ export const ratingModule = {
     calcTwoCol.append(calcForm, calcResultBox);
     calcSection.append(calcTwoCol);
 
+    // 3.5 條件篩選 B50 面板（生成特定條件之專屬 B50，如僅 AP、僅 FC、特定版本、難度、曲庫條件等）
+    const b50FilterSection = createEl('section', 'wf-section wf-panel');
+    const b50FilterDetails = document.createElement('details');
+    b50FilterDetails.className = 'wf-song-item';
+    const b50FilterSummary = createEl(
+      'summary',
+      'wf-song-summary',
+      '條件篩選 B50（產生僅 AP／僅 FC／特定版本／難度／曲庫條件之 B50）— 點擊展開'
+    );
+    b50FilterDetails.append(b50FilterSummary);
+
+    const b50FilterBody = createEl('div', 'wf-song-sheets');
+
+    // 快速預設按鈕列
+    const presetBar = createEl('div', 'wf-inline-controls');
+    const presetFullBtn = createEl('button', 'wf-button wf-button-sm', '重置（完整 B50）');
+    presetFullBtn.type = 'button';
+    const presetApBtn = createEl('button', 'wf-button wf-button-sm', '快速：僅 AP 以上 B50');
+    presetApBtn.type = 'button';
+    const presetFcBtn = createEl('button', 'wf-button wf-button-sm', '快速：僅 FC 以上 B50');
+    presetFcBtn.type = 'button';
+    const presetMasBtn = createEl('button', 'wf-button wf-button-sm', '快速：僅 MASTER B50');
+    presetMasBtn.type = 'button';
+    presetBar.append(presetFullBtn, presetApBtn, presetFcBtn, presetMasBtn);
+
+    const b50FilterGrid = createEl('div', 'wf-filter-grid');
+
+    // (1) FC / AP 狀態
+    const fFcField = createEl('label', 'wf-field');
+    fFcField.append(createEl('span', 'wf-field-label', 'FC / AP 條件'));
+    const fFcSelect = document.createElement('select');
+    fFcSelect.className = 'wf-input';
+    B50_FC_FILTER_OPTIONS.forEach((opt) => {
+      const o = document.createElement('option');
+      o.value = opt.value;
+      o.textContent = opt.label;
+      fFcSelect.append(o);
+    });
+    fFcField.append(fFcSelect);
+
+    // (2) 關鍵字（曲名／曲師／譜師／別名／譜面標籤）
+    const fKwField = createEl('label', 'wf-field');
+    fKwField.append(createEl('span', 'wf-field-label', '關鍵字（曲名／曲師／譜師／別名／標籤）'));
+    const fKwInput = document.createElement('input');
+    fKwInput.type = 'search';
+    fKwInput.className = 'wf-input';
+    fKwInput.placeholder = '支援繁簡與日文漢字搜尋...';
+    fKwField.append(fKwInput);
+
+    // (3) 歌曲分類（含我的最愛）
+    const fCatField = createEl('label', 'wf-field');
+    fCatField.append(createEl('span', 'wf-field-label', '歌曲分類'));
+    const fCatSelect = document.createElement('select');
+    fCatSelect.className = 'wf-input';
+    fCatField.append(fCatSelect);
+
+    // (4) 譜面類型
+    const fTypeField = createEl('label', 'wf-field');
+    fTypeField.append(createEl('span', 'wf-field-label', '譜面類型'));
+    const fTypeSelect = document.createElement('select');
+    fTypeSelect.className = 'wf-input';
+    fTypeSelect.innerHTML = `
+      <option value="">全部類型（DX / STD）</option>
+      <option value="dx">僅 DX 譜面</option>
+      <option value="std">僅標準 (STD) 譜面</option>
+    `;
+    fTypeField.append(fTypeSelect);
+
+    // (5) 定數區間
+    const fConstField = createEl('div', 'wf-field');
+    fConstField.append(createEl('span', 'wf-field-label', '定數區間（最低 ～ 最高）'));
+    const fConstRange = createEl('div', 'wf-range-row');
+    const fMinConstInput = document.createElement('input');
+    fMinConstInput.type = 'number';
+    fMinConstInput.step = '0.1';
+    fMinConstInput.min = '1';
+    fMinConstInput.max = '15.5';
+    fMinConstInput.placeholder = '最低';
+    fMinConstInput.className = 'wf-input';
+    const fMaxConstInput = document.createElement('input');
+    fMaxConstInput.type = 'number';
+    fMaxConstInput.step = '0.1';
+    fMaxConstInput.min = '1';
+    fMaxConstInput.max = '15.5';
+    fMaxConstInput.placeholder = '最高';
+    fMaxConstInput.className = 'wf-input';
+    fConstRange.append(fMinConstInput, createEl('span', '', '～'), fMaxConstInput);
+    fConstField.append(fConstRange);
+
+    // (6) BPM 區間
+    const fBpmField = createEl('div', 'wf-field');
+    fBpmField.append(createEl('span', 'wf-field-label', 'BPM 區間（最低 ～ 最高）'));
+    const fBpmRange = createEl('div', 'wf-range-row');
+    const fMinBpmInput = document.createElement('input');
+    fMinBpmInput.type = 'number';
+    fMinBpmInput.step = '1';
+    fMinBpmInput.min = '1';
+    fMinBpmInput.max = '999';
+    fMinBpmInput.placeholder = '最低';
+    fMinBpmInput.className = 'wf-input';
+    const fMaxBpmInput = document.createElement('input');
+    fMaxBpmInput.type = 'number';
+    fMaxBpmInput.step = '1';
+    fMaxBpmInput.min = '1';
+    fMaxBpmInput.max = '999';
+    fMaxBpmInput.placeholder = '最高';
+    fMaxBpmInput.className = 'wf-input';
+    fBpmRange.append(fMinBpmInput, createEl('span', '', '～'), fMaxBpmInput);
+    fBpmField.append(fBpmRange);
+
+    // (7) 分榜模式
+    const fLayoutField = createEl('label', 'wf-field');
+    fLayoutField.append(createEl('span', 'wf-field-label', 'B50 分榜模式'));
+    const fLayoutSelect = document.createElement('select');
+    fLayoutSelect.className = 'wf-input';
+    fLayoutSelect.innerHTML = `
+      <option value="standard">標準 B35（舊版）＋ B15（現行版）</option>
+      <option value="combined-50">合併取前 50 首（不分新舊版，適合篩選特定舊版本）</option>
+    `;
+    fLayoutField.append(fLayoutSelect);
+
+    b50FilterGrid.append(
+      fFcField,
+      fKwField,
+      fCatField,
+      fTypeField,
+      fConstField,
+      fBpmField,
+      fLayoutField
+    );
+
+    // (8) 難度多選區
+    const fDiffGroup = createEl('div', 'wf-field');
+    fDiffGroup.append(createEl('span', 'wf-field-label', '難度篩選（可多選，全不勾＝全部難度）'));
+    const fDiffChecks = createEl('div', 'wf-checkbox-group');
+    const diffCheckboxes = new Map();
+    [
+      ['basic', 'BASIC'],
+      ['advanced', 'ADVANCED'],
+      ['expert', 'EXPERT'],
+      ['master', 'MASTER'],
+      ['remaster', 'Re:MASTER'],
+    ].forEach(([val, label]) => {
+      const lbl = createEl('label', 'wf-checkbox-pill');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = val;
+      cb.addEventListener('change', () => {
+        b50FilterState.difficulties = [...diffCheckboxes.entries()]
+          .filter(([, el]) => el.checked)
+          .map(([k]) => k);
+        renderB50();
+      });
+      diffCheckboxes.set(val, cb);
+      lbl.append(cb, createEl('span', '', label));
+      fDiffChecks.append(lbl);
+    });
+    fDiffGroup.append(fDiffChecks);
+
+    // (9) 版本多選區
+    const fVerGroup = createEl('div', 'wf-field');
+    const fVerHead = createEl('div', 'wf-toolbar');
+    fVerHead.append(createEl('span', 'wf-field-label', '版本篩選（可多選，全不勾＝全部版本）'));
+    const clearVerChecksBtn = createEl('button', 'wf-button wf-button-sm', '清除版本勾選');
+    clearVerChecksBtn.type = 'button';
+    fVerHead.append(clearVerChecksBtn);
+    const fVerChecks = createEl('div', 'wf-checkbox-group wf-version-checks');
+    fVerGroup.append(fVerHead, fVerChecks);
+
+    b50FilterBody.append(presetBar, b50FilterGrid, fDiffGroup, fVerGroup);
+    b50FilterDetails.append(b50FilterBody);
+    b50FilterSection.append(b50FilterDetails);
+
     // 4. B50 總覽摘要卡
     const statsGrid = createEl('section', 'wf-grid wf-stats-grid');
 
-    // 5. B15 與 B35 列表容器
+    // 5. B15 / B35（或合併前 50 首）列表容器
+    const combined50Section = createEl('section', 'wf-section wf-panel');
+    combined50Section.hidden = true;
     const b15Section = createEl('section', 'wf-section wf-panel');
     const b35Section = createEl('section', 'wf-section wf-panel');
     const overflowSection = createEl('section', 'wf-section wf-panel wf-dashed');
@@ -340,7 +534,9 @@ export const ratingModule = {
       header,
       configSection,
       calcSection,
+      b50FilterSection,
       statsGrid,
+      combined50Section,
       b15Section,
       b35Section,
       overflowSection,
@@ -387,6 +583,54 @@ export const ratingModule = {
       } else {
         versionOverrideSelect.value = '';
       }
+
+      // 同步條件篩選 B50 的歌曲分類與多選版本清單
+      const prevCat = b50FilterState.category;
+      const regularCats = getRegularCategoriesForRegion(dataset, settings.region);
+      fCatSelect.innerHTML = '';
+      fCatSelect.append(
+        Object.assign(document.createElement('option'), {
+          value: '',
+          textContent: '全部一般分類',
+        }),
+        Object.assign(document.createElement('option'), {
+          value: '__FAVORITES__',
+          textContent: '【專屬】我的最愛（♥ 歌曲／譜面）',
+        })
+      );
+      regularCats.forEach((cat) => {
+        fCatSelect.append(
+          Object.assign(document.createElement('option'), { value: cat, textContent: cat })
+        );
+      });
+      if ([...fCatSelect.options].some((o) => o.value === prevCat)) {
+        fCatSelect.value = prevCat;
+      } else {
+        b50FilterState.category = '';
+        fCatSelect.value = '';
+      }
+
+      // 版本多選 checkbox
+      b50FilterState.versions = b50FilterState.versions.filter((v) =>
+        availableVersions.includes(v)
+      );
+      fVerChecks.innerHTML = '';
+      availableVersions.forEach((ver) => {
+        const lbl = createEl('label', 'wf-checkbox-pill');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = ver;
+        cb.checked = b50FilterState.versions.includes(ver);
+        cb.addEventListener('change', () => {
+          const selected = [...fVerChecks.querySelectorAll('input[type="checkbox"]:checked')].map(
+            (el) => el.value
+          );
+          b50FilterState.versions = selected;
+          renderB50();
+        });
+        lbl.append(cb, createEl('span', '', ver));
+        fVerChecks.append(lbl);
+      });
     }
 
     function refreshSheetPicker() {
@@ -631,34 +875,67 @@ export const ratingModule = {
         currentVersionOverride: settings.currentVersionOverride,
         b15VersionScope: settings.b15VersionScope,
         apBonusEnabled: settings.apBonusEnabled,
+        filters: b50FilterState,
+        layoutMode: b50FilterState.layoutMode,
+        favoritesStore,
+        songMetaService,
       });
 
+      const activeSummary = describeB50Filters(b50FilterState);
+      b50FilterSummary.textContent = activeSummary
+        ? `條件篩選 B50（啟用中：${activeSummary}｜符合 ${latestB50.matchedRecordCount} 筆）— 點擊展開`
+        : '條件篩選 B50（未啟用，目前顯示完整 B50；點擊展開可產生僅 AP／FC／特定版本／難度之 B50）';
+
       const b15VerText = latestB50.b15Versions.length > 0 ? latestB50.b15Versions.join(' + ') : '-';
+      const isCombined = latestB50.layoutMode === 'combined-50';
 
       // 統計摘要卡
       statsGrid.innerHTML = '';
-      const cards = [
-        {
-          label: '總 Rating（B50）',
-          value: String(latestB50.totalRating),
-          sub: `B35 (${latestB50.b35Total}) + B15 (${latestB50.b15Total})`,
-        },
-        {
-          label: 'B35 舊版本小計',
-          value: String(latestB50.b35Total),
-          sub: `已入榜 ${latestB50.b35.length} / 35｜地板 ${latestB50.b35Floor}`,
-        },
-        {
-          label: 'B15 現行版本小計',
-          value: String(latestB50.b15Total),
-          sub: `計入版本：${b15VerText}｜已入榜 ${latestB50.b15.length} / 15｜地板 ${latestB50.b15Floor}`,
-        },
-        {
-          label: '已儲存成績筆數',
-          value: String(records.length),
-          sub: `AP+1：${settings.apBonusEnabled ? '開啟' : '關閉'}${latestB50.unmatched.length ? `｜未匹配曲庫 ${latestB50.unmatched.length} 筆` : ''}`,
-        },
-      ];
+      const cards = isCombined
+        ? [
+            {
+              label: latestB50.isFiltered ? '篩選後總 Rating（合併前 50）' : '總 Rating（合併前 50）',
+              value: String(latestB50.totalRating),
+              sub: `已入榜 ${latestB50.combined50.length} / 50｜地板 ${latestB50.combinedFloor}`,
+            },
+            {
+              label: '符合篩選條件筆數',
+              value: String(latestB50.matchedRecordCount),
+              sub: `原總成績 ${records.length} 筆｜已排除 ${latestB50.filteredOutCount} 筆`,
+            },
+            {
+              label: '分榜模式',
+              value: '合併前 50',
+              sub: '不分新舊版本取最高 50 首',
+            },
+            {
+              label: '計分設定',
+              value: settings.region.toUpperCase(),
+              sub: `AP+1：${settings.apBonusEnabled ? '開啟' : '關閉'}`,
+            },
+          ]
+        : [
+            {
+              label: latestB50.isFiltered ? '篩選後總 Rating（B50）' : '總 Rating（B50）',
+              value: String(latestB50.totalRating),
+              sub: `B35 (${latestB50.b35Total}) + B15 (${latestB50.b15Total})`,
+            },
+            {
+              label: 'B35 舊版本小計',
+              value: String(latestB50.b35Total),
+              sub: `已入榜 ${latestB50.b35.length} / 35｜地板 ${latestB50.b35Floor}`,
+            },
+            {
+              label: 'B15 現行版本小計',
+              value: String(latestB50.b15Total),
+              sub: `計入版本：${b15VerText}｜已入榜 ${latestB50.b15.length} / 15｜地板 ${latestB50.b15Floor}`,
+            },
+            {
+              label: latestB50.isFiltered ? '符合篩選成績筆數' : '已儲存成績筆數',
+              value: String(latestB50.isFiltered ? latestB50.matchedRecordCount : records.length),
+              sub: `AP+1：${settings.apBonusEnabled ? '開啟' : '關閉'}${latestB50.isFiltered ? `｜原 ${records.length} 筆` : ''}${latestB50.unmatched.length ? `｜未匹配曲庫 ${latestB50.unmatched.length} 筆` : ''}`,
+            },
+          ];
 
       cards.forEach((c) => {
         const card = createEl('article', 'wf-card');
@@ -670,53 +947,79 @@ export const ratingModule = {
         statsGrid.append(card);
       });
 
-      // B15 區
-      b15Section.innerHTML = '';
-      b15Section.append(
-        createScoreTable(
-          'B15 現行版本排行',
-          `目前計入 B15 的版本：${b15VerText}（區域：${settings.region.toUpperCase()}）。`,
-          latestB50.b15,
-          15
-        )
-      );
+      // 依模式顯示合併前 50 首 或 B15 + B35
+      combined50Section.hidden = !isCombined;
+      b15Section.hidden = isCombined;
+      b35Section.hidden = isCombined;
 
-      // B35 區
-      b35Section.innerHTML = '';
-      b35Section.append(
-        createScoreTable(
-          'B35 舊版本排行',
-          `非上述 B15 版本（${b15VerText}）且非宴會場之最佳 35 首譜面。`,
-          latestB50.b35,
-          35
-        )
-      );
+      if (isCombined) {
+        combined50Section.innerHTML = '';
+        combined50Section.append(
+          createScoreTable(
+            latestB50.isFiltered ? '條件篩選 Best 50 排行（合併前 50 首）' : 'Best 50 排行（合併前 50 首）',
+            latestB50.filterSummary
+              ? `套用條件：${latestB50.filterSummary}`
+              : '不分新舊版本取最高 50 首。',
+            latestB50.combined50,
+            50
+          )
+        );
+      } else {
+        b15Section.innerHTML = '';
+        b15Section.append(
+          createScoreTable(
+            'B15 現行版本排行',
+            `目前計入 B15 的版本：${b15VerText}（區域：${settings.region.toUpperCase()}）${latestB50.filterSummary ? `｜篩選：${latestB50.filterSummary}` : ''}。`,
+            latestB50.b15,
+            15
+          )
+        );
+
+        b35Section.innerHTML = '';
+        b35Section.append(
+          createScoreTable(
+            'B35 舊版本排行',
+            `非上述 B15 版本（${b15VerText}）且非宴會場之最佳 35 首譜面${latestB50.filterSummary ? `｜篩選：${latestB50.filterSummary}` : ''}。`,
+            latestB50.b35,
+            35
+          )
+        );
+      }
 
       // 候補／溢出曲目區（供確認置換空間）
       overflowSection.innerHTML = '';
-      const totalOverflow = latestB50.b15Overflow.length + latestB50.b35Overflow.length;
       const details = document.createElement('details');
       details.className = 'wf-song-item';
-      const summary = createEl(
-        'summary',
-        'wf-song-summary',
-        `榜外候補成績（共 ${totalOverflow} 筆：B15 候補 ${latestB50.b15Overflow.length} 筆、B35 候補 ${latestB50.b35Overflow.length} 筆）— 點擊展開`
-      );
-      details.append(summary);
-
       const overflowBody = createEl('div', 'wf-song-sheets');
-      if (totalOverflow === 0) {
-        overflowBody.append(createEl('p', 'wf-meta', '目前沒有溢出 B50 排行外的成績紀錄。'));
-      } else {
-        if (latestB50.b15Overflow.length > 0) {
-          overflowBody.append(
-            createScoreTable('B15 候補曲目', '', latestB50.b15Overflow, 0)
-          );
+
+      if (isCombined) {
+        const totalOv = latestB50.combinedOverflow.length;
+        details.append(
+          createEl('summary', 'wf-song-summary', `榜外候補成績（共 ${totalOv} 筆）— 點擊展開`)
+        );
+        if (totalOv === 0) {
+          overflowBody.append(createEl('p', 'wf-meta', '目前沒有溢出前 50 名外的成績紀錄。'));
+        } else {
+          overflowBody.append(createScoreTable('Best 50 候補曲目', '', latestB50.combinedOverflow, 0));
         }
-        if (latestB50.b35Overflow.length > 0) {
-          overflowBody.append(
-            createScoreTable('B35 候補曲目', '', latestB50.b35Overflow, 0)
-          );
+      } else {
+        const totalOverflow = latestB50.b15Overflow.length + latestB50.b35Overflow.length;
+        details.append(
+          createEl(
+            'summary',
+            'wf-song-summary',
+            `榜外候補成績（共 ${totalOverflow} 筆：B15 候補 ${latestB50.b15Overflow.length} 筆、B35 候補 ${latestB50.b35Overflow.length} 筆）— 點擊展開`
+          )
+        );
+        if (totalOverflow === 0) {
+          overflowBody.append(createEl('p', 'wf-meta', '目前沒有溢出 B50 排行外的成績紀錄。'));
+        } else {
+          if (latestB50.b15Overflow.length > 0) {
+            overflowBody.append(createScoreTable('B15 候補曲目', '', latestB50.b15Overflow, 0));
+          }
+          if (latestB50.b35Overflow.length > 0) {
+            overflowBody.append(createScoreTable('B35 候補曲目', '', latestB50.b35Overflow, 0));
+          }
         }
       }
       details.append(overflowBody);
@@ -840,6 +1143,112 @@ export const ratingModule = {
       }
     });
 
+    // 條件篩選 B50 控制事件
+    function resetB50Filters() {
+      b50FilterState.fcFilter = '';
+      b50FilterState.keyword = '';
+      b50FilterState.category = '';
+      b50FilterState.chartType = '';
+      b50FilterState.difficulties = [];
+      b50FilterState.versions = [];
+      b50FilterState.minConst = '';
+      b50FilterState.maxConst = '';
+      b50FilterState.minBpm = '';
+      b50FilterState.maxBpm = '';
+      b50FilterState.layoutMode = 'standard';
+
+      fFcSelect.value = '';
+      fKwInput.value = '';
+      fCatSelect.value = '';
+      fTypeSelect.value = '';
+      fMinConstInput.value = '';
+      fMaxConstInput.value = '';
+      fMinBpmInput.value = '';
+      fMaxBpmInput.value = '';
+      fLayoutSelect.value = 'standard';
+      diffCheckboxes.forEach((cb) => {
+        cb.checked = false;
+      });
+      fVerChecks.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.checked = false;
+      });
+    }
+
+    presetFullBtn.addEventListener('click', () => {
+      resetB50Filters();
+      renderB50();
+      setFeedback('已重置為完整 B50。');
+    });
+
+    presetApBtn.addEventListener('click', () => {
+      resetB50Filters();
+      b50FilterState.fcFilter = 'ap-up';
+      fFcSelect.value = 'ap-up';
+      renderB50();
+      setFeedback('已套用篩選：僅 AP 以上（AP / AP+）B50。');
+    });
+
+    presetFcBtn.addEventListener('click', () => {
+      resetB50Filters();
+      b50FilterState.fcFilter = 'fc-up';
+      fFcSelect.value = 'fc-up';
+      renderB50();
+      setFeedback('已套用篩選：僅 FC 以上（FC / FC+ / AP / AP+）B50。');
+    });
+
+    presetMasBtn.addEventListener('click', () => {
+      resetB50Filters();
+      b50FilterState.difficulties = ['master'];
+      const masCb = diffCheckboxes.get('master');
+      if (masCb) masCb.checked = true;
+      renderB50();
+      setFeedback('已套用篩選：僅 MASTER 難度 B50。');
+    });
+
+    fFcSelect.addEventListener('change', () => {
+      b50FilterState.fcFilter = fFcSelect.value;
+      renderB50();
+    });
+    fKwInput.addEventListener('input', () => {
+      b50FilterState.keyword = fKwInput.value;
+      renderB50();
+    });
+    fCatSelect.addEventListener('change', () => {
+      b50FilterState.category = fCatSelect.value;
+      renderB50();
+    });
+    fTypeSelect.addEventListener('change', () => {
+      b50FilterState.chartType = fTypeSelect.value;
+      renderB50();
+    });
+    fMinConstInput.addEventListener('input', () => {
+      b50FilterState.minConst = fMinConstInput.value;
+      renderB50();
+    });
+    fMaxConstInput.addEventListener('input', () => {
+      b50FilterState.maxConst = fMaxConstInput.value;
+      renderB50();
+    });
+    fMinBpmInput.addEventListener('input', () => {
+      b50FilterState.minBpm = fMinBpmInput.value;
+      renderB50();
+    });
+    fMaxBpmInput.addEventListener('input', () => {
+      b50FilterState.maxBpm = fMaxBpmInput.value;
+      renderB50();
+    });
+    fLayoutSelect.addEventListener('change', () => {
+      b50FilterState.layoutMode = fLayoutSelect.value;
+      renderB50();
+    });
+    clearVerChecksBtn.addEventListener('click', () => {
+      b50FilterState.versions = [];
+      fVerChecks.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.checked = false;
+      });
+      renderB50();
+    });
+
     const unsubs = [
       eventBus.on('settings:changed', () => {
         if (!isMounted) return;
@@ -857,6 +1266,12 @@ export const ratingModule = {
         syncControls();
         refreshSheetPicker();
         renderB50();
+      }),
+      eventBus.on('favorites:updated', () => {
+        if (isMounted && b50FilterState.category === '__FAVORITES__') renderB50();
+      }),
+      eventBus.on('songmeta:updated', () => {
+        if (isMounted && b50FilterState.keyword.trim()) renderB50();
       }),
     ];
 

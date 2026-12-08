@@ -989,3 +989,29 @@ a {
   padding-bottom: var(--wf-space-xs);
   border-bottom: 1px dashed var(--wf-border-strong);
 }
+
+/* 條件篩選 B50 多選核取群組（極簡中性線框） */
+.wf-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.wf-checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-bg);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.wf-version-checks {
+  max-height: 160px;
+  overflow-y: auto;
+  padding: var(--wf-space-xs);
+  border: 1px solid var(--wf-border);
+  background-color: var(--wf-surface);
+}
