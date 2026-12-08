@@ -24,6 +24,7 @@ import {
   getB50ImageThemes,
   renderB50ToCanvas,
 } from './b50ImageExporter.js';
+import { createChartTitleButton } from '../../js/core/sheetDetailViewer.js';
 
 const DIFF_LABELS = Object.freeze({
   basic: 'BAS',
@@ -740,14 +741,22 @@ export const ratingModule = {
           impactText = `目前 ${bucketName} 地板為 ${floor}，此成績低於或等於地板值，暫不會置換進榜。`;
         }
 
-        calcResultBox.append(
-          createEl(
-            'p',
-            'wf-meta',
-            `已選譜面：${selectedSheet.songTitle}（${selectedSheet.type.toUpperCase()} ${DIFF_LABELS[selectedSheet.difficulty] || selectedSheet.difficulty}｜${sheetVer} → 歸類 ${bucketName}）`
-          ),
-          createEl('p', 'wf-meta', impactText)
+        const selectedInfoLine = createEl('p', 'wf-meta');
+        selectedInfoLine.append(
+          document.createTextNode('已選譜面：'),
+          createChartTitleButton({
+            title: selectedSheet.songTitle,
+            key: selectedSheet.key,
+            songId: selectedSheet.songId,
+            type: selectedSheet.type,
+            difficulty: selectedSheet.difficulty,
+          }),
+          document.createTextNode(
+            `（${selectedSheet.type.toUpperCase()} ${DIFF_LABELS[selectedSheet.difficulty] || selectedSheet.difficulty}｜${sheetVer} → 歸類 ${bucketName}）`
+          )
         );
+
+        calcResultBox.append(selectedInfoLine, createEl('p', 'wf-meta', impactText));
       } else {
         calcResultBox.append(
           createEl('p', 'wf-meta', '提示：上方從曲庫選取譜面後，即可預覽 B35／B15 歸類並直接儲存至我的成績。')
@@ -802,7 +811,13 @@ export const ratingModule = {
 
         const tdTitle = document.createElement('td');
         tdTitle.append(
-          createEl('strong', '', item.title),
+          createChartTitleButton({
+            title: item.title,
+            key: item.key,
+            songId: item.songId,
+            type: item.type,
+            difficulty: item.difficulty,
+          }),
           createEl(
             'div',
             'wf-meta',

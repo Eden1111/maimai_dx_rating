@@ -10,6 +10,7 @@ import {
   analyzeStuckCharts,
   groupRecentPlaysIntoCredits,
 } from '../../js/services/playAnalyzer.js';
+import { createChartTitleButton } from '../../js/core/sheetDetailViewer.js';
 
 const DIFF_LABELS = Object.freeze({
   basic: 'BAS',
@@ -228,7 +229,13 @@ export const slot2Module = {
 
           const tdTitle = document.createElement('td');
           tdTitle.append(
-            createEl('strong', '', t.title),
+            createChartTitleButton({
+              title: t.title,
+              key: t.key,
+              songId: t.songId,
+              type: t.type,
+              difficulty: t.difficulty,
+            }),
             createEl('div', 'wf-meta', formatChartLabel(t))
           );
 
@@ -297,7 +304,13 @@ export const slot2Module = {
         const tr = document.createElement('tr');
         const tdTitle = document.createElement('td');
         tdTitle.append(
-          createEl('strong', '', item.title),
+          createChartTitleButton({
+            title: item.title,
+            key: item.key,
+            songId: item.songId,
+            type: item.type,
+            difficulty: item.difficulty,
+          }),
           createEl('div', 'wf-meta', formatChartLabel(item))
         );
         tr.append(
@@ -364,7 +377,13 @@ export const slot2Module = {
         const tr = document.createElement('tr');
         const tdTitle = document.createElement('td');
         tdTitle.append(
-          createEl('strong', '', item.title),
+          createChartTitleButton({
+            title: item.title,
+            key: item.key,
+            songId: item.songId,
+            type: item.type,
+            difficulty: item.difficulty,
+          }),
           createEl('div', 'wf-meta', formatChartLabel(item))
         );
 
@@ -457,7 +476,13 @@ export const slot2Module = {
         const tr = document.createElement('tr');
         const tdTitle = document.createElement('td');
         tdTitle.append(
-          createEl('strong', '', item.title),
+          createChartTitleButton({
+            title: item.title,
+            key: item.key,
+            songId: item.songId,
+            type: item.type,
+            difficulty: item.difficulty,
+          }),
           createEl('div', 'wf-meta', formatChartLabel(item))
         );
         tr.append(
@@ -534,23 +559,37 @@ export const slot2Module = {
         tableWrap.append(table);
         card.append(tableWrap);
 
-        // 列出 100.5% 與 100.0% 的具體曲庫候選參考
+        // 列出 100.5% 與 100.0% 的具體曲庫候選參考（每首歌名皆可點擊查看詳情）
         const sampleBlock = createEl('div', 'wf-section');
         plan.tiers.slice(0, 2).forEach((tier) => {
           if (!tier.feasible || tier.recommendedCharts.length === 0) return;
-          const names = tier.recommendedCharts
-            .map(
-              (c) =>
-                `${c.title} [${c.type.toUpperCase()} ${DIFF_LABELS[c.difficulty] || c.difficulty} ${c.constant.toFixed(1)}${c.currentAcc !== null ? `，目前 ${c.currentAcc.toFixed(2)}%` : ''}]`
-            )
-            .join(' ／ ');
-          sampleBlock.append(
+          const recRow = createEl('div', 'wf-rec-chip-list');
+          recRow.append(
             createEl(
-              'p',
+              'span',
               'wf-meta',
-              `推薦挑戰 ${tier.targetAchievement.toFixed(1)}%（定數 ${tier.minConstant.toFixed(1)}+）：${names}`
+              `推薦挑戰 ${tier.targetAchievement.toFixed(1)}%（定數 ${tier.minConstant.toFixed(1)}+）：`
             )
           );
+          tier.recommendedCharts.forEach((c) => {
+            const chip = createEl('span', 'wf-rec-chip');
+            chip.append(
+              createChartTitleButton({
+                title: c.title,
+                key: c.key,
+                songId: c.title,
+                type: c.type,
+                difficulty: c.difficulty,
+              }),
+              createEl(
+                'span',
+                'wf-meta',
+                `[${c.type.toUpperCase()} ${DIFF_LABELS[c.difficulty] || c.difficulty} ${c.constant.toFixed(1)}${c.currentAcc !== null ? `，目前 ${c.currentAcc.toFixed(2)}%` : ''}]`
+              )
+            );
+            recRow.append(chip);
+          });
+          sampleBlock.append(recRow);
         });
         card.append(sampleBlock);
         return card;

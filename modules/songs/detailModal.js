@@ -1,4 +1,7 @@
-import { getSheetVersionForRegion } from '../../js/services/dxdataService.js';
+import {
+  getSheetConstantForRegion,
+  getSheetVersionForRegion,
+} from '../../js/services/dxdataService.js';
 import { favoritesStore } from '../../js/services/favoritesStore.js';
 import { scoresStore } from '../../js/services/scoresStore.js';
 import { songMetaService } from '../../js/services/songMetaService.js';
@@ -121,8 +124,9 @@ export class SheetDetailModal {
       createEl('span', 'wf-tag', diffLabel),
       createEl('span', 'wf-tag', `Lv.${sheet.level || '-'}`)
     );
+    const sheetConst = getSheetConstantForRegion(sheet, region);
     if (!sheet.isUtage) {
-      badges.append(createEl('span', 'wf-tag', `定數 ${sheet.constant.toFixed(1)}`));
+      badges.append(createEl('span', 'wf-tag', `定數 ${sheetConst.toFixed(1)}`));
     }
 
     titleBlock.append(badges, createEl('h2', '', sheet.songTitle));
@@ -171,7 +175,7 @@ export class SheetDetailModal {
       ['歌曲分類', sheet.category || '-'],
       ['收錄版本', sheetVersion || '-'],
       ['開放區域', regionAvailability || '-'],
-      ['譜面定數', sheet.isUtage ? '宴會場不計入定數與 B50' : sheet.constant.toFixed(1)],
+      ['譜面定數', sheet.isUtage ? '宴會場不計入定數與 B50' : sheetConst.toFixed(1)],
     ];
     if (sheet.isUtage && sheet.comment) {
       infoItems.push(['宴會場說明', sheet.comment]);
@@ -189,7 +193,7 @@ export class SheetDetailModal {
       const existing = scoresStore.getByKey(sheet.key);
       if (existing) {
         const calc = calculateSingleRating({
-          constant: sheet.constant,
+          constant: sheetConst,
           achievement: existing.achievement,
           fcStatus: existing.fcStatus,
           apBonusEnabled,
@@ -438,8 +442,8 @@ export class SheetDetailModal {
     if (sheet.isUtage) {
       ratingSection.append(createEl('p', 'wf-meta', '宴會場譜面無正式 Rating 計算。'));
     } else {
-      const rankRows = calculateRankRatingTable(sheet.constant, { apBonusEnabled: false });
-      ratingSection.append(createEl('p', 'wf-meta', `依譜面定數 ${sheet.constant.toFixed(1)} 計算。`));
+      const rankRows = calculateRankRatingTable(sheetConst, { apBonusEnabled: false });
+      ratingSection.append(createEl('p', 'wf-meta', `依譜面定數 ${sheetConst.toFixed(1)} 計算。`));
 
       const rtWrap = createEl('div', 'wf-table-wrap');
       const rtTable = createEl('table', 'wf-table wf-table-compact');

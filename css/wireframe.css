@@ -1015,3 +1015,40 @@ a {
   border: 1px solid var(--wf-border);
   background-color: var(--wf-surface);
 }
+
+/* 全站通用可點擊譜面歌名按鈕（點擊開啟譜面詳情視窗） */
+.wf-chart-title-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.wf-chart-title-btn:hover {
+  background-color: var(--wf-surface-muted);
+}
+
+.wf-rec-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.wf-rec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--wf-border-strong);
+  background-color: var(--wf-surface);
+  font-size: 0.875rem;
+}
