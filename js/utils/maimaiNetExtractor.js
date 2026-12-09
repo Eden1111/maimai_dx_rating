@@ -230,17 +230,20 @@ export const DESKTOP_CONSOLE_SCRIPT = `(async () => {
  * 內部禁止使用 `//` 單行註解（一律用 `/* ... *\/` 或不寫註解）且須完全自包含（不引用外部變數）。
  */
 async function mobileBookmarkletBody() {
-  if (window.__dxNetExRunning) return;
+  const existingPanel = document.getElementById('__dx_ex_panel');
+  if (window.__dxNetExRunning && existingPanel) {
+    existingPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   window.__dxNetExRunning = true;
 
   const host = location.hostname;
-  const oldPanel = document.getElementById('__dx_ex_panel');
-  if (oldPanel) oldPanel.remove();
+  if (existingPanel) existingPanel.remove();
 
   const panel = document.createElement('div');
   panel.id = '__dx_ex_panel';
   panel.style.cssText =
-    'position:fixed;top:12px;left:12px;right:12px;max-width:460px;margin:0 auto;z-index:2147483647;' +
+    'position:fixed;top:12px;left:12px;right:12px;max-width:460px;max-height:85vh;overflow:auto;box-sizing:border-box;margin:0 auto;z-index:2147483647;' +
     'background:#fff;color:#111;border:2px solid #222;padding:14px;font:14px/1.5 system-ui,sans-serif;' +
     'box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:left;';
 
@@ -494,29 +497,55 @@ async function mobileBookmarkletBody() {
       100
     );
 
+    const fallbackBox = document.createElement('textarea');
+    fallbackBox.readOnly = true;
+    fallbackBox.rows = 4;
+    fallbackBox.value = jsonText;
+    fallbackBox.style.cssText =
+      'display:none;width:100%;box-sizing:border-box;margin-top:8px;padding:6px;border:1px solid #333;font:12px/1.4 monospace;';
+    panel.appendChild(fallbackBox);
+
+    const showManualCopy = (hint) => {
+      fallbackBox.style.display = 'block';
+      fallbackBox.focus();
+      fallbackBox.select();
+      setStatus(hint, 100);
+    };
+
     btnBox.append(
       mkBtn('下載 JSON 檔', () => {
-        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'maimaidx-all-scores.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        try {
+          const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'maimaidx-all-scores.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setStatus('已觸發下載 maimaidx-all-scores.json！若瀏覽器未自動儲存，可改點「一鍵複製 JSON」。', 100);
+        } catch {
+          showManualCopy('此瀏覽器不支援直接下載，請長按下方文字框全選複製後貼回工具站匯入。');
+        }
       }),
       mkBtn('一鍵複製 JSON', async () => {
         try {
           await navigator.clipboard.writeText(jsonText);
           setStatus('已複製 JSON 至剪貼簿！現在可切回工具站的「成績匯入匯出」頁貼上匯入。', 100);
         } catch {
-          const ta = document.createElement('textarea');
-          ta.value = jsonText;
-          ta.style.cssText = 'position:fixed;top:-9999px;';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          setStatus('已複製 JSON！請切回工具站「成績匯入匯出」頁貼上。', 100);
+          try {
+            fallbackBox.style.display = 'block';
+            fallbackBox.focus();
+            fallbackBox.select();
+            const ok = document.execCommand('copy');
+            setStatus(
+              ok
+                ? '已複製 JSON！請切回工具站「成績匯入匯出」頁貼上。'
+                : '瀏覽器限制自動複製，已展開下方 JSON 文字框，請全選複製後貼回工具站。',
+              100
+            );
+          } catch {
+            showManualCopy('瀏覽器限制自動複製，請全選下方 JSON 文字後貼回工具站匯入。');
+          }
         }
       }),
       mkBtn('關閉', () => {
@@ -528,11 +557,14 @@ async function mobileBookmarkletBody() {
     btnBox.innerHTML = '';
     setStatus(`擷取過程發生錯誤：${err?.message || err}`, 0);
     btnBox.append(mkBtn('關閉', () => { panel.remove(); finishCleanup(); }));
+    finishCleanup();
   }
 }
 
 /**
- * 產生可直接存為 iOS Safari / iPadOS / Android Chrome 書籤網址的單行 Bookmarklet
+ * 產生可直接存為 iPad/iOS Safari 與 Android Chrome 書籤網址的標準編碼單行 Bookmarklet
+ * - 以 void((...)()) 包裝避免瀏覽器誤將回傳 Promise 當成導覽結果
+ * - 透過 encodeURI + 轉義 # 與 ? 徹底避免手機瀏覽器 URL 解析截斷或拒絕儲存
  */
 export function buildMobileBookmarkletCode() {
   const fnSource = mobileBookmarkletBody.toString();
@@ -541,5 +573,9 @@ export function buildMobileBookmarkletCode() {
     .replace(/\r?\n\s*/g, ' ')
     .replace(/\s{2,}/g, ' ')
     .trim();
-  return `javascript:(${compact})();`;
+  const wrapped = `void((${compact})());`;
+  const encoded = encodeURI(wrapped)
+    .replace(/#/g, '%23')
+    .replace(/\?/g, '%3F');
+  return `javascript:${encoded}`;
 }

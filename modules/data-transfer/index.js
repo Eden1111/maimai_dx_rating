@@ -187,20 +187,27 @@ export const dataTransferModule = {
     const bmActions = createEl('div', 'wf-actions');
     const copyBmBtn = createEl('button', 'wf-button', '一鍵複製手機／平板書籤程式碼');
     copyBmBtn.type = 'button';
-    bmActions.append(copyBmBtn);
-    bmWrap.append(bmTextarea, bmActions);
+    const testBmLink = createEl('a', 'wf-button', '在本頁測試書籤（iPad 可直接拖到書籤列）');
+    testBmLink.href = mobileBookmarkletCode;
+    bmActions.append(copyBmBtn, testBmLink);
+    const bmHint = createEl(
+      'p',
+      'wf-meta',
+      '成功判定：在官網啟動書籤後 1 秒內，畫面最上方必會跳出白底黑框的「maimai DX 成績匯出小工具」進度視窗。可先點上方「在本頁測試書籤」預覽視窗外觀（在本頁點會正常提示「請先登入官網」）。'
+    );
+    bmWrap.append(bmTextarea, bmActions, bmHint);
 
     const mobileTwoCol = createEl('div', 'wf-two-col');
 
     const iosCard = createEl('div', 'wf-card');
-    iosCard.append(createEl('h3', '', 'iPhone / iPad（Safari）使用步驟'));
+    iosCard.append(createEl('h3', '', 'iPad / iPhone（Safari）使用步驟'));
     const iosSteps = document.createElement('ol');
     iosSteps.className = 'wf-guide-steps';
     iosSteps.innerHTML = `
-      <li>先點擊上方「<strong>一鍵複製手機／平板書籤程式碼</strong>」。</li>
-      <li>在 Safari 任意網頁點下方「分享」圖示 → 選擇「<strong>加入書籤</strong>」，名稱改為 <code>匯出 maimai 成績</code> 並儲存。</li>
-      <li>打開書籤清單 → 點右下角「<strong>編輯</strong>」→ 點選剛剛存好的書籤 → <strong>清除原本網址並貼上剛剛複製的 <code>javascript:...</code> 程式碼</strong>，按完成。</li>
-      <li>登入官網（<code>maimaidx-eng.com</code> 或 <code>maimaidx.jp</code>），在登入後任一頁面打開書籤點擊「<strong>匯出 maimai 成績</strong>」即立刻開始抓取！</li>
+      <li><strong>iPad 最快方法</strong>：若 Safari 上方有顯示書籤列，可直接長按上方「<strong>在本頁測試書籤（iPad 可直接拖到書籤列）</strong>」按鈕拖曳到書籤列即可（可改名為 <code>匯出 maimai 成績</code>）。</li>
+      <li><strong>手動加入方法</strong>：先點「<strong>一鍵複製手機／平板書籤程式碼</strong>」→ 點 Safari 分享圖示「<strong>加入書籤</strong>」並命名為 <code>匯出 maimai 成績</code>。</li>
+      <li>打開書籤清單 → 點「<strong>編輯</strong>」→ 點選該書籤 → <strong>清空原本網址並貼上複製的 <code>javascript:void(...)</code> 程式碼</strong>（請確認最開頭是 <code>javascript:</code>，不可多出 <code>https://</code>）→ 按完成。</li>
+      <li>登入官網（<code>maimaidx-eng.com</code> 或 <code>maimaidx.jp</code>），在登入後任一頁面點書籤「<strong>匯出 maimai 成績</strong>」，畫面頂端立即跳出白底黑框進度條即代表成功啟動！</li>
       <li>待進度達 100% 後（趕時間可隨時點「略過剩餘遊玩次數，立即輸出」），點「<strong>一鍵複製 JSON</strong>」或「<strong>下載 JSON 檔</strong>」，切回本頁上方匯入即可。</li>
     `;
     iosCard.append(iosSteps);
@@ -210,10 +217,10 @@ export const dataTransferModule = {
     const androidSteps = document.createElement('ol');
     androidSteps.className = 'wf-guide-steps';
     androidSteps.innerHTML = `
-      <li>先點擊上方「<strong>一鍵複製手機／平板書籤程式碼</strong>」。</li>
+      <li>先點擊上方「<strong>一鍵複製手機／平板書籤程式碼</strong>」（若之前存過舊版書籤，請務必重新複製並覆蓋舊網址）。</li>
       <li>在 Chrome 任意網頁點右上角 <code>⋮</code> → 點上方星號「<strong>加入書籤</strong>」→ 點底部跳出的「<strong>編輯</strong>」。</li>
-      <li>名稱改為 <code>匯出 maimai 成績</code>，將「<strong>網址</strong>」欄位清空並貼上剛剛複製的 <code>javascript:...</code> 程式碼後返回儲存。</li>
-      <li>登入官網（<code>maimaidx-eng.com</code> 或 <code>maimaidx.jp</code>）後，<strong>點擊 Chrome 上方網址列並輸入「<code>匯出 maimai</code>」</strong>，點選下拉出現<strong>帶星號（★）的書籤項目</strong>即可立刻啟動抓取！（注意：Android Chrome 不能從書籤管理員裡面點，必須從網址列搜尋點擊）。</li>
+      <li>名稱改為 <code>匯出 maimai 成績</code>，將「<strong>網址</strong>」欄位清空並貼上 <code>javascript:void(...)</code> 程式碼（確認開頭確實是 <code>javascript:</code>）後返回儲存。</li>
+      <li>登入官網（<code>maimaidx-eng.com</code> 或 <code>maimaidx.jp</code>）後，<strong>點擊 Chrome 上方網址列並輸入「<code>匯出 maimai</code>」</strong>，點選下拉出現<strong>帶星號（★）的書籤項目</strong>，畫面頂端 1 秒內跳出白底黑框進度條即代表成功！（注意：Android Chrome 不能從「書籤管理員」點，必須從網址列搜尋點擊）。</li>
       <li>抓取完成後點「<strong>一鍵複製 JSON</strong>」或「<strong>下載 JSON 檔</strong>」，切回本頁上方貼上或選檔匯入即可。</li>
     `;
     androidCard.append(androidSteps);
