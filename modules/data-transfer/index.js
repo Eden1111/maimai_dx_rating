@@ -136,7 +136,7 @@ export const dataTransferModule = {
     textField.append(importTextarea);
 
     const importActions = createEl('div', 'wf-actions');
-    const importBtn = createEl('button', 'wf-button', '執行匯入還原');
+    const importBtn = createEl('button', 'wf-button', '點擊匯入');
     importBtn.type = 'button';
     importActions.append(importBtn);
 
@@ -252,7 +252,7 @@ export const dataTransferModule = {
       </li>
       <li>
         <strong>回到本頁一次匯入還原</strong>：
-        在上方「匯入成績還原」區塊選取剛剛下載的 <code>maimaidx-all-scores.json</code>，點擊「執行匯入還原」即可一次更新全部譜面成績、B50 與成績分析！
+        在上方「匯入成績還原」區塊選取剛剛下載的 <code>maimaidx-all-scores.json</code>，點擊「點擊匯入」即可一次更新全部譜面成績、B50 與成績分析！
       </li>
     `;
 
@@ -418,7 +418,7 @@ export const dataTransferModule = {
       const reader = new FileReader();
       reader.onload = () => {
         importTextarea.value = String(reader.result || '');
-        setFeedback(`已讀取檔案「${file.name}」，請確認匯入模式後點擊「執行匯入還原」。`);
+        setFeedback(`已讀取檔案「${file.name}」，請確認匯入模式後點擊「點擊匯入」。`);
       };
       reader.onerror = () => {
         setFeedback('讀取檔案失敗，請確認檔案權限或改用貼上文字方式匯入。');
