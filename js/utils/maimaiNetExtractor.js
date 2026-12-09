@@ -245,18 +245,18 @@ export function resolveBookmarkletRunnerUrl() {
 }
 
 /**
- * 產生極短（約 260 字）的純 ASCII 書籤載入器（Bookmarklet）
- * - 避開 iPad Safari / iCloud 書籤同步與 Android Chrome 書籤網址長度截斷上限
+ * 產生極短（約 240 字）的純 ASCII 書籤載入器（Bookmarklet）
+ * - 無長串中文編碼、無裸露 # / ? / 空白，相容 iPad Safari、iPad Chrome 與 Android Chrome 嚴格網址檢查
  * - 動態載入本站靜態腳本 bookmarklet-runner.js，未來更新腳本無須重新複製書籤
- * - 若因網路或瀏覽器外掛阻擋載入失敗，會直接跳出 alert() 提醒，不會靜默無反應
+ * - 若因網路或廣告阻擋載入失敗，會跳出 alert 提示，不會靜默無反應
  */
 export function buildMobileBookmarkletCode(runnerUrl = resolveBookmarkletRunnerUrl()) {
   const safeUrl = String(runnerUrl || DEFAULT_BOOKMARKLET_RUNNER_URL).replace(/'/g, '');
   const loader =
-    `void((function(d){var s=d.createElement('script');` +
+    `void(function(d){var s=d.createElement('script');` +
     `s.src='${safeUrl}?t='+Date.now();` +
-    `s.onerror=function(){alert('maimai DX 匯出腳本載入失敗，請檢查網路連線或停用廣告阻擋後再試。');};` +
-    `(d.body||d.documentElement).appendChild(s);})(document));`;
+    `s.onerror=function(){alert('maimai DX script load failed');};` +
+    `d.body.appendChild(s);}(document))`;
   const encoded = encodeURI(loader)
     .replace(/#/g, '%23')
     .replace(/\?/g, '%3F');
