@@ -61,7 +61,7 @@ export const DEFAULT_WIREFRAME_THEME = Object.freeze({
     padding: 36,
     columns: 5,
     cardWidth: 256,
-    cardHeight: 108,
+    cardHeight: 122,
     gapX: 14,
     gapY: 14,
     headerHeight: 124,
@@ -314,7 +314,7 @@ function drawDefaultCard(ctx, rect, item, rankNumber, theme) {
   ctx.fillStyle = palette.textSecondary;
   ctx.font = `700 12px ${typography.monoFamily}`;
   const diffTag = `${String(item.type || '').toUpperCase()} ${DIFF_LABELS[item.difficulty] || String(item.difficulty || '').toUpperCase()}`;
-  ctx.fillText(`#${rankNumber}  ${diffTag}`, innerX, y + 9);
+  ctx.fillText(`#${rankNumber}  ${diffTag}`, innerX, y + 8);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = palette.textPrimary;
@@ -325,27 +325,36 @@ function drawDefaultCard(ctx, rect, item, rankNumber, theme) {
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.textPrimary;
   ctx.font = `700 15px ${typography.fontFamily}`;
-  ctx.fillText(truncateText(ctx, item.title, innerW), innerX, y + 34);
+  ctx.fillText(truncateText(ctx, item.title, innerW), innerX, y + 32);
 
   // 第三列：達成率 + 階級
   ctx.font = `700 15px ${typography.monoFamily}`;
-  ctx.fillText(`${Number(item.achievement).toFixed(4)}%`, innerX, y + 60);
+  ctx.fillText(`${Number(item.achievement).toFixed(4)}%`, innerX, y + 56);
 
   ctx.textAlign = 'right';
   ctx.font = `700 14px ${typography.monoFamily}`;
-  ctx.fillText(item.rank || '-', innerRight, y + 60);
+  ctx.fillText(item.rank || '-', innerRight, y + 56);
 
-  // 第四列：定數 + 版本 + FC/AP 狀態
+  // 第四列：定數 + FC/AP 狀態（左）｜ 遊玩次數（右）
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.textSecondary;
   ctx.font = `400 12px ${typography.fontFamily}`;
   const fcText = FC_LABELS[item.fcStatus] ? `｜${FC_LABELS[item.fcStatus]}` : '';
   const metaLine = `定數 ${Number(item.constant).toFixed(1)}${fcText}`;
-  ctx.fillText(truncateText(ctx, metaLine, innerW * 0.65), innerX, y + 84);
+  ctx.fillText(truncateText(ctx, metaLine, innerW * 0.58), innerX, y + 80);
 
+  const playCountText =
+    typeof item.playCount === 'number' && Number.isFinite(item.playCount)
+      ? `遊玩 ${item.playCount} 次`
+      : '遊玩 -';
   ctx.textAlign = 'right';
+  ctx.font = `400 12px ${typography.fontFamily}`;
+  ctx.fillText(truncateText(ctx, playCountText, innerW * 0.42), innerRight, y + 80);
+
+  // 第五列：版本名稱
+  ctx.textAlign = 'left';
   ctx.font = `400 11px ${typography.fontFamily}`;
-  ctx.fillText(truncateText(ctx, item.version || '', innerW * 0.42), innerRight, y + 85);
+  ctx.fillText(truncateText(ctx, item.version || '', innerW), innerX, y + 100);
 }
 
 function drawDefaultFooter(ctx, rect, b50, options, theme) {
