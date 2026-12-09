@@ -176,12 +176,16 @@ export const dataTransferModule = {
 
     const bmWrap = createEl('div', 'wf-field');
     bmWrap.append(
-      createEl('span', 'wf-field-label', '手機／平板書籤小工具程式碼（完整內嵌版，不受外部腳本限制）')
+      createEl(
+        'span',
+        'wf-field-label',
+        '手機／平板書籤小工具程式碼（極短載入器版，不會被手機書籤長度截斷，且日後更新免重貼）'
+      )
     );
     const bmTextarea = document.createElement('textarea');
     bmTextarea.className = 'wf-textarea';
     bmTextarea.readOnly = true;
-    bmTextarea.rows = 5;
+    bmTextarea.rows = 3;
     bmTextarea.value = mobileBookmarkletCode;
 
     const bmActions = createEl('div', 'wf-actions');
