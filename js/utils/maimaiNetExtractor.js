@@ -6,7 +6,7 @@
  */
 
 export const DESKTOP_CONSOLE_SCRIPT = `(async () => {
-  const MAX_PLAYCOUNT_SONGS = 100; // 若要抓取全曲庫所有譜面的遊玩次數，請改為 Infinity（耗時較久）
+  window.__stopDxPlayCount = false;
   const diffs = [
     { code: 0, key: 'basic', label: 'BASIC' },
     { code: 1, key: 'advanced', label: 'ADVANCED' },
@@ -144,7 +144,7 @@ export const DESKTOP_CONSOLE_SCRIPT = `(async () => {
     if (i < diffs.length - 1) await sleep(300);
   }
 
-  // 3. 讀取 musicDetail 抓取各譜面遊玩次數（優先處理最近 50 首出現過的歌曲與高分曲）
+  // 3. 讀取 musicDetail 抓取「所有有遊玩紀錄歌曲」的各譜面遊玩次數（優先順序：最近 50 首 -> 最高達成率）
   const recentSongSet = new Set(recentPlays.map((p) => \`\${p.songId}::\${p.type}\`));
   const detailTargets = [...idxBySongKey.entries()]
     .sort((a, b) => {
@@ -152,11 +152,11 @@ export const DESKTOP_CONSOLE_SCRIPT = `(async () => {
       const bRecent = recentSongSet.has(b[0]) ? 1 : 0;
       if (bRecent !== aRecent) return bRecent - aRecent;
       return b[1].maxAcc - a[1].maxAcc;
-    })
-    .slice(0, MAX_PLAYCOUNT_SONGS);
+    });
 
+  let playCountFetchedSongs = 0;
   if (detailTargets.length > 0) {
-    console.log(\`[遊玩次數] 準備抓取 \${detailTargets.length} 首曲目的各難度遊玩次數（約需 \${Math.ceil(detailTargets.length * 0.25)} 秒）...\`);
+    console.log(\`[遊玩次數] 準備抓取全部 \${detailTargets.length} 首有遊玩紀錄歌曲的各難度遊玩次數（預估約需 \${Math.ceil(detailTargets.length * 0.32)} 秒；若要中途停止並立即輸出已抓到的部分，可輸入 __stopDxPlayCount = true）...\`);
     const diffClassList = [
       ['basic', 'music_basic_score_back'],
       ['advanced', 'music_advanced_score_back'],
@@ -164,10 +164,20 @@ export const DESKTOP_CONSOLE_SCRIPT = `(async () => {
       ['master', 'music_master_score_back'],
       ['remaster', 'music_remaster_score_back'],
     ];
+    const tStart = Date.now();
     for (let i = 0; i < detailTargets.length; i++) {
+      if (window.__stopDxPlayCount) {
+        console.warn(\`[遊玩次數] 使用者已中止，提前結束於 \${i} / \${detailTargets.length} 首。\`);
+        break;
+      }
       const [, info] = detailTargets[i];
+      const detailUrl = \`/maimai-mobile/record/musicDetail/?idx=\${encodeURIComponent(info.idx)}\`;
       try {
-        const dRes = await fetch(\`/maimai-mobile/record/musicDetail/?idx=\${encodeURIComponent(info.idx)}\`, { credentials: 'include' });
+        let dRes = await fetch(detailUrl, { credentials: 'include' });
+        if (!dRes.ok) {
+          await sleep(800);
+          dRes = await fetch(detailUrl, { credentials: 'include' });
+        }
         if (dRes.ok) {
           const dHtml = await dRes.text();
           const dDoc = new DOMParser().parseFromString(dHtml, 'text/html');
@@ -181,12 +191,15 @@ export const DESKTOP_CONSOLE_SCRIPT = `(async () => {
               if (rec) rec.playCount = playCount;
             });
           });
+          playCountFetchedSongs++;
         }
       } catch {}
-      if ((i + 1) % 20 === 0 || i === detailTargets.length - 1) {
-        console.log(\`  -> 遊玩次數進度：\${i + 1} / \${detailTargets.length}\`);
+      if ((i + 1) % 10 === 0 || i === detailTargets.length - 1) {
+        const avgMs = (Date.now() - tStart) / (i + 1);
+        const etaSec = Math.max(0, Math.ceil(((detailTargets.length - i - 1) * avgMs) / 1000));
+        console.log(\`  -> 遊玩次數進度：\${i + 1} / \${detailTargets.length}（預估剩餘約 \${etaSec} 秒）\`);
       }
-      if (i < detailTargets.length - 1) await sleep(220);
+      if (i < detailTargets.length - 1 && !window.__stopDxPlayCount) await sleep(180);
     }
   }
 
@@ -208,7 +221,7 @@ export const DESKTOP_CONSOLE_SCRIPT = `(async () => {
   a.href = URL.createObjectURL(blob);
   a.download = 'maimaidx-all-scores.json';
   a.click();
-  console.log(\`[maimai DX NET 全部完成] 玩家：\${playerName || '未讀取'}｜最佳成績 \${records.length} 筆｜最近紀錄 \${recentPlays.length} 筆，已自動下載 maimaidx-all-scores.json！\`);
+  console.log(\`[maimai DX NET 全部完成] 玩家：\${playerName || '未讀取'}｜最佳成績 \${records.length} 筆｜遊玩次數 \${playCountFetchedSongs}/\${detailTargets.length} 首｜最近紀錄 \${recentPlays.length} 筆，已自動下載 maimaidx-all-scores.json！\`);
 })();`;
 
 /**
@@ -414,9 +427,9 @@ async function mobileBookmarkletBody() {
         const ar = recentSet.has(a[0]) ? 1 : 0;
         const br = recentSet.has(b[0]) ? 1 : 0;
         return br !== ar ? br - ar : b[1].maxAcc - a[1].maxAcc;
-      })
-      .slice(0, 100);
+      });
 
+    let fetchedCount = 0;
     if (targets.length > 0) {
       skipBtn.style.display = 'inline-block';
       const diffCls = [
@@ -426,12 +439,20 @@ async function mobileBookmarkletBody() {
         ['master', 'music_master_score_back'],
         ['remaster', 'music_remaster_score_back'],
       ];
+      const t0 = Date.now();
       for (let i = 0; i < targets.length; i++) {
         if (skipDetails) break;
         const [, info] = targets[i];
-        setStatus(`讀取遊玩次數 ${i + 1}/${targets.length}（請勿關閉分頁）...`, 50 + Math.round(((i + 1) / targets.length) * 48));
+        const avg = i >= 3 ? (Date.now() - t0) / i : 320;
+        const eta = Math.max(1, Math.ceil(((targets.length - i) * avg) / 1000));
+        setStatus(`讀取全部遊玩次數 ${i + 1}/${targets.length}（預估剩餘約 ${eta} 秒，請勿關閉分頁）...`, 50 + Math.round(((i + 1) / targets.length) * 48));
+        const du = `/maimai-mobile/record/musicDetail/?idx=${encodeURIComponent(info.idx)}`;
         try {
-          const dr = await fetch(`/maimai-mobile/record/musicDetail/?idx=${encodeURIComponent(info.idx)}`, { credentials: 'include' });
+          let dr = await fetch(du, { credentials: 'include' });
+          if (!dr.ok) {
+            await sleep(800);
+            dr = await fetch(du, { credentials: 'include' });
+          }
           if (dr.ok) {
             const dd = new DOMParser().parseFromString(await dr.text(), 'text/html');
             diffCls.forEach(([dk, cn]) => {
@@ -443,9 +464,10 @@ async function mobileBookmarkletBody() {
                 if (rec && Number.isFinite(pc)) rec.playCount = pc;
               });
             });
+            fetchedCount++;
           }
         } catch {}
-        if (i < targets.length - 1 && !skipDetails) await sleep(200);
+        if (i < targets.length - 1 && !skipDetails) await sleep(180);
       }
     }
 
@@ -468,7 +490,7 @@ async function mobileBookmarkletBody() {
     });
 
     setStatus(
-      `擷取完成！玩家：${playerName || '未讀取'}｜最佳成績 ${records.length} 筆｜最近紀錄 ${recentPlays.length} 筆。請下載檔案或複製文字後貼回工具站匯入。`,
+      `擷取完成！玩家：${playerName || '未讀取'}｜最佳成績 ${records.length} 筆｜遊玩次數 ${fetchedCount}/${targets.length} 首｜最近紀錄 ${recentPlays.length} 筆。請下載檔案或複製文字後貼回工具站匯入。`,
       100
     );
 

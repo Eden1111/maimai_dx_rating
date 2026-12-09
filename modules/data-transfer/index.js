@@ -171,7 +171,7 @@ export const dataTransferModule = {
     const mobileIntro = createEl(
       'p',
       'wf-meta wf-notice',
-      '手機與平板不需安裝任何外掛 App！只需將下方程式碼存成瀏覽器書籤，登入官網後點一下書籤，畫面頂端即會立即跳出浮動進度條並自動完整抓取（玩家 ID、最近 50 首、全 5 難度最佳成績與前 100 首遊玩次數），完成後直接點「下載 JSON 檔」或「一鍵複製 JSON」貼回本頁匯入。'
+      '手機與平板不需安裝任何外掛 App！只需將下方程式碼存成瀏覽器書籤，登入官網後點一下書籤，畫面頂端即會立即跳出浮動進度條並自動完整抓取（玩家 ID、最近 50 首、全 5 難度最佳成績與所有有遊玩紀錄歌曲的各譜面遊玩次數）。若已遊玩曲目較多可能需等待數十秒至數分鐘，過程可隨時點「略過剩餘遊玩次數，立即輸出」提前完成，最後點「下載 JSON 檔」或「一鍵複製 JSON」貼回本頁匯入。'
     );
 
     const bmWrap = createEl('div', 'wf-field');
@@ -237,7 +237,7 @@ export const dataTransferModule = {
       </li>
       <li>
         <strong>貼上一次腳本自動抓完全部成績、最近 50 首與遊玩次數</strong>：
-        點選下方「一鍵複製全難度擷取腳本」按鈕，貼入 Console 並按 Enter。腳本會自動讀取玩家名稱、最近 50 首遊玩紀錄、<code>BASIC</code>～<code>Re:MASTER</code> 全部 5 個難度與前 100 首曲目的各譜面遊玩次數，完成後自動下載 <code>maimaidx-all-scores.json</code>。
+        點選下方「一鍵複製全難度擷取腳本」按鈕，貼入 Console 並按 Enter。腳本會自動讀取玩家名稱、最近 50 首遊玩紀錄、<code>BASIC</code>～<code>Re:MASTER</code> 全部 5 個難度與<strong>所有有遊玩紀錄歌曲的各譜面遊玩次數</strong>（若已遊玩曲目較多可能需等待數十秒至數分鐘，Console 會即時顯示進度與預估剩餘時間），完成後自動下載 <code>maimaidx-all-scores.json</code>。
       </li>
       <li>
         <strong>回到本頁一次匯入還原</strong>：
