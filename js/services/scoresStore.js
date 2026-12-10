@@ -4,7 +4,7 @@ import {
   getSheetVersionForRegion,
   makeSheetKey,
 } from './dxdataService.js';
-import { normalizeFcStatus } from './ratingCalculator.js';
+import { normalizeFcStatus, normalizeFsStatus } from './ratingCalculator.js';
 
 export const SCORES_STORAGE_KEY = 'dx_tool_scores_v1';
 export const SAMPLE_SCORES_URL = './data/sample-scores.json';
@@ -18,10 +18,78 @@ const FC_PRIORITY = Object.freeze({
   'ap+': 4,
 });
 
+const FS_PRIORITY = Object.freeze({
+  '': 0,
+  fs: 1,
+  'fs+': 2,
+  fdx: 3,
+  'fdx+': 4,
+});
+
+function sanitizeDataImageUrl(raw, maxLen = 350000) {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > maxLen) return '';
+  if (!/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return '';
+  return trimmed;
+}
+
+function sanitizeTrophyRarity(raw) {
+  const lower = String(raw || '').trim().toLowerCase();
+  if (['normal', 'bronze', 'silver', 'gold', 'rainbow'].includes(lower)) return lower;
+  return 'normal';
+}
+
+function createEmptyPlayer() {
+  return {
+    name: '',
+    rating: 0,
+    trophyText: '',
+    trophyRarity: 'normal',
+    iconDataUrl: '',
+    plateDataUrl: '',
+    frameDataUrl: '',
+    ratingBaseDataUrl: '',
+    courseRankDataUrl: '',
+    classRankDataUrl: '',
+  };
+}
+
+function sanitizePlayer(raw) {
+  const base = createEmptyPlayer();
+  if (!raw || typeof raw !== 'object') return base;
+  base.name = typeof raw.name === 'string' ? raw.name.trim() : '';
+  base.rating = Number.isFinite(Number(raw.rating)) && Number(raw.rating) > 0 ? Number(raw.rating) : 0;
+  const col = raw.collection && typeof raw.collection === 'object' ? raw.collection : raw;
+  base.trophyText = typeof col.trophyText === 'string' ? col.trophyText.trim().slice(0, 80) : '';
+  base.trophyRarity = sanitizeTrophyRarity(col.trophyRarity);
+  base.iconDataUrl = sanitizeDataImageUrl(col.iconDataUrl);
+  base.plateDataUrl = sanitizeDataImageUrl(col.plateDataUrl);
+  base.frameDataUrl = sanitizeDataImageUrl(col.frameDataUrl);
+  base.ratingBaseDataUrl = sanitizeDataImageUrl(col.ratingBaseDataUrl, 120000);
+  base.courseRankDataUrl = sanitizeDataImageUrl(col.courseRankDataUrl, 120000);
+  base.classRankDataUrl = sanitizeDataImageUrl(col.classRankDataUrl, 120000);
+  return base;
+}
+
 function sanitizePlayCount(raw) {
   if (raw === null || raw === undefined || raw === '') return null;
   const num = Number.parseInt(raw, 10);
   if (!Number.isFinite(num) || num < 0) return null;
+  return num;
+}
+
+function sanitizeDxScore(raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const num = Number.parseInt(String(raw).replace(/,/g, ''), 10);
+  if (!Number.isFinite(num) || num < 0) return null;
+  return num;
+}
+
+function sanitizeDxStars(raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const num = Number.parseInt(raw, 10);
+  if (!Number.isFinite(num) || num < 0 || num > 5) return null;
   return num;
 }
 
@@ -40,8 +108,11 @@ function sanitizeRecord(raw) {
 
   const roundedAcc = Math.round(achievement * 10000) / 10000;
   const fcStatus = normalizeFcStatus(raw.fcStatus);
+  const fsStatus = normalizeFsStatus(raw.fsStatus);
   const key = makeSheetKey(songId, type, difficulty);
   const playCount = sanitizePlayCount(raw.playCount);
+  const dxScore = sanitizeDxScore(raw.dxScore);
+  const dxStars = sanitizeDxStars(raw.dxStars);
 
   return {
     key,
@@ -50,6 +121,9 @@ function sanitizeRecord(raw) {
     difficulty,
     achievement: roundedAcc,
     fcStatus,
+    fsStatus,
+    dxScore,
+    dxStars,
     playCount,
     updatedAt:
       typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : new Date().toISOString(),
@@ -97,7 +171,7 @@ export class ScoresStore {
 
   _load() {
     const map = new Map();
-    let player = { name: '', rating: 0 };
+    let player = createEmptyPlayer();
     let recentPlays = [];
     try {
       const raw = window.localStorage.getItem(SCORES_STORAGE_KEY);
@@ -113,10 +187,7 @@ export class ScoresStore {
         if (clean) map.set(clean.key, clean);
       }
       if (parsed && typeof parsed === 'object' && parsed.player && typeof parsed.player === 'object') {
-        player = {
-          name: typeof parsed.player.name === 'string' ? parsed.player.name.trim() : '',
-          rating: Number.isFinite(Number(parsed.player.rating)) ? Number(parsed.player.rating) : 0,
-        };
+        player = sanitizePlayer(parsed.player);
       }
       if (Array.isArray(parsed?.recentPlays)) {
         recentPlays = parsed.recentPlays
@@ -189,9 +260,12 @@ export class ScoresStore {
       return { ok: false, error: '成績欄位無效（達成率需介於 0 ~ 101%，且不含宴會場譜面）' };
     }
     const existing = this._records.get(clean.key);
-    // 若本次未輸入 playCount，保留原有已記錄之 playCount
-    if (clean.playCount === null && existing && existing.playCount !== null) {
-      clean.playCount = existing.playCount;
+    // 若本次未輸入 playCount / dxScore / dxStars / fsStatus，保留原有已記錄值
+    if (existing) {
+      if (clean.playCount === null && existing.playCount !== null) clean.playCount = existing.playCount;
+      if (clean.dxScore === null && existing.dxScore !== null) clean.dxScore = existing.dxScore;
+      if (clean.dxStars === null && existing.dxStars !== null) clean.dxStars = existing.dxStars;
+      if (!clean.fsStatus && existing.fsStatus) clean.fsStatus = existing.fsStatus;
     }
     this._records.set(clean.key, clean);
     this._save();
@@ -209,7 +283,7 @@ export class ScoresStore {
 
   clearAll() {
     this._records.clear();
-    this._player = { name: '', rating: 0 };
+    this._player = createEmptyPlayer();
     this._recentPlays = [];
     this._save();
     this._emitChange('clear');
@@ -222,8 +296,22 @@ export class ScoresStore {
       source: 'manual-export',
       player: { ...this._player },
       records: this.getAll().map(
-        ({ songId, type, difficulty, achievement, fcStatus, playCount, updatedAt }) => {
+        ({
+          songId,
+          type,
+          difficulty,
+          achievement,
+          fcStatus,
+          fsStatus,
+          dxScore,
+          dxStars,
+          playCount,
+          updatedAt,
+        }) => {
           const item = { songId, type, difficulty, achievement, fcStatus, updatedAt };
+          if (fsStatus) item.fsStatus = fsStatus;
+          if (dxScore !== null) item.dxScore = dxScore;
+          if (dxStars !== null) item.dxStars = dxStars;
           if (playCount !== null) item.playCount = playCount;
           return item;
         }
@@ -298,21 +386,39 @@ export class ScoresStore {
           FC_PRIORITY[clean.fcStatus] > FC_PRIORITY[existing.fcStatus]
             ? clean.fcStatus
             : existing.fcStatus;
+        const betterFs =
+          FS_PRIORITY[clean.fsStatus || ''] > FS_PRIORITY[existing.fsStatus || '']
+            ? clean.fsStatus
+            : existing.fsStatus || '';
         const mergedPlayCount =
           existing.playCount === null && clean.playCount === null
             ? null
             : Math.max(existing.playCount || 0, clean.playCount || 0);
+        const mergedDxScore =
+          existing.dxScore === null && clean.dxScore === null
+            ? null
+            : Math.max(existing.dxScore || 0, clean.dxScore || 0);
+        const mergedDxStars =
+          existing.dxStars === null && clean.dxStars === null
+            ? null
+            : Math.max(existing.dxStars || 0, clean.dxStars || 0);
 
         if (
           betterAcc !== existing.achievement ||
           betterFc !== existing.fcStatus ||
-          mergedPlayCount !== existing.playCount
+          betterFs !== (existing.fsStatus || '') ||
+          mergedPlayCount !== existing.playCount ||
+          mergedDxScore !== existing.dxScore ||
+          mergedDxStars !== existing.dxStars
         ) {
           nextMap.set(clean.key, {
             ...existing,
             achievement: betterAcc,
             fcStatus: betterFc,
+            fsStatus: betterFs,
             playCount: mergedPlayCount,
+            dxScore: mergedDxScore,
+            dxStars: mergedDxStars,
             updatedAt: clean.updatedAt,
           });
           updatedCount += 1;
@@ -321,8 +427,11 @@ export class ScoresStore {
         }
       } else {
         // 'replace' 或 'merge-overwrite'
-        if (clean.playCount === null && existing.playCount !== null && mode !== 'replace') {
-          clean.playCount = existing.playCount;
+        if (mode !== 'replace') {
+          if (clean.playCount === null && existing.playCount !== null) clean.playCount = existing.playCount;
+          if (clean.dxScore === null && existing.dxScore !== null) clean.dxScore = existing.dxScore;
+          if (clean.dxStars === null && existing.dxStars !== null) clean.dxStars = existing.dxStars;
+          if (!clean.fsStatus && existing.fsStatus) clean.fsStatus = existing.fsStatus;
         }
         nextMap.set(clean.key, clean);
         updatedCount += 1;
@@ -331,24 +440,32 @@ export class ScoresStore {
 
     this._records = nextMap;
 
-    // 同步讀取玩家名稱與官方 Rating
-    const importedName = String(
-      parsed?.player?.name ||
+    // 同步讀取玩家名稱、官方 Rating 與玩家收藏外觀（頭像／稱號／姓名框橫幅／段位／階級）
+    const incomingPlayer = sanitizePlayer({
+      ...(parsed?.player && typeof parsed.player === 'object' ? parsed.player : {}),
+      name:
+        parsed?.player?.name ||
         parsed?.playerName ||
         parsed?.username ||
         parsed?.nickname ||
-        ''
-    ).trim();
-    const importedRating = Number(parsed?.player?.rating);
-    if (importedName) {
-      this._player.name = importedName;
-    } else if (mode === 'replace') {
-      this._player.name = '';
-    }
-    if (Number.isFinite(importedRating) && importedRating > 0) {
-      this._player.rating = importedRating;
-    } else if (mode === 'replace') {
-      this._player.rating = 0;
+        '',
+    });
+
+    if (mode === 'replace') {
+      this._player = incomingPlayer;
+    } else {
+      if (incomingPlayer.name) this._player.name = incomingPlayer.name;
+      if (incomingPlayer.rating > 0) this._player.rating = incomingPlayer.rating;
+      if (incomingPlayer.trophyText) {
+        this._player.trophyText = incomingPlayer.trophyText;
+        this._player.trophyRarity = incomingPlayer.trophyRarity;
+      }
+      if (incomingPlayer.iconDataUrl) this._player.iconDataUrl = incomingPlayer.iconDataUrl;
+      if (incomingPlayer.plateDataUrl) this._player.plateDataUrl = incomingPlayer.plateDataUrl;
+      if (incomingPlayer.frameDataUrl) this._player.frameDataUrl = incomingPlayer.frameDataUrl;
+      if (incomingPlayer.ratingBaseDataUrl) this._player.ratingBaseDataUrl = incomingPlayer.ratingBaseDataUrl;
+      if (incomingPlayer.courseRankDataUrl) this._player.courseRankDataUrl = incomingPlayer.courseRankDataUrl;
+      if (incomingPlayer.classRankDataUrl) this._player.classRankDataUrl = incomingPlayer.classRankDataUrl;
     }
 
     // 同步讀取最近 50 首遊玩紀錄（若有提供）
@@ -479,14 +596,18 @@ export class ScoresStore {
     let newCount = 0;
 
     let sampleIdx = 0;
+    const sampleStarsPool = [1, 2, 3, 2, 1, 4, 0, 2, 5, 1];
+    const sampleFsPool = ['', '', 'fs', '', 'fs+', '', 'fdx', ''];
     for (const raw of baseRecords) {
       const clean = sanitizeRecord(raw);
       if (!clean) continue;
       const playCount = clean.playCount ?? (4 + ((sampleIdx * 7) % 28));
+      const dxStars = clean.dxStars ?? sampleStarsPool[sampleIdx % sampleStarsPool.length];
+      const fsStatus = clean.fsStatus || sampleFsPool[sampleIdx % sampleFsPool.length];
       sampleIdx += 1;
 
       if (!dataset) {
-        selectedByKey.set(clean.key, { ...clean, playCount });
+        selectedByKey.set(clean.key, { ...clean, playCount, dxStars, fsStatus });
         continue;
       }
       const sheet = dataset.sheetByKey.get(clean.key) || dataset.sheetByTitleLookup.get(clean.key);
@@ -496,6 +617,8 @@ export class ScoresStore {
         key: sheet.key,
         songId: sheet.songId,
         playCount,
+        dxStars,
+        fsStatus,
       };
       if (selectedByKey.has(matchedRecord.key)) continue;
       selectedByKey.set(matchedRecord.key, matchedRecord);
@@ -538,6 +661,9 @@ export class ScoresStore {
           difficulty: sheet.difficulty,
           achievement: acc,
           fcStatus: acc >= 100.5 ? sampleFcPool[idx % sampleFcPool.length] : '',
+          fsStatus: sampleFsPool[idx % sampleFsPool.length],
+          dxScore: null,
+          dxStars: sampleStarsPool[idx % sampleStarsPool.length],
           playCount: 5 + ((idx * 5) % 24),
           updatedAt: new Date().toISOString(),
         });
@@ -556,6 +682,9 @@ export class ScoresStore {
           difficulty: sheet.difficulty,
           achievement: acc,
           fcStatus: acc >= 100.5 ? sampleFcPool[idx % sampleFcPool.length] : '',
+          fsStatus: sampleFsPool[(idx + 2) % sampleFsPool.length],
+          dxScore: null,
+          dxStars: sampleStarsPool[(idx + 1) % sampleStarsPool.length],
           playCount: 3 + ((idx * 6) % 20),
           updatedAt: new Date().toISOString(),
         });

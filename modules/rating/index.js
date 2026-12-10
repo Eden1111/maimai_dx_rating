@@ -22,9 +22,16 @@ import {
 import {
   downloadCanvasAsPng,
   getB50ImageThemes,
+  preloadB50CoverImages,
+  preloadPlayerCollectionImages,
   renderB50ToCanvas,
 } from './b50ImageExporter.js';
 import { createChartTitleButton } from '../../js/core/sheetDetailViewer.js';
+import {
+  createChartPillGroup,
+  createSongJacketEl,
+  resolveImageName,
+} from '../_shared/songJacket.js';
 
 const DIFF_LABELS = Object.freeze({
   basic: 'BAS',
@@ -477,11 +484,7 @@ export const ratingModule = {
       const actionBar = createEl('div', 'wf-actions');
       const downloadPngBtn = createEl('button', 'wf-button', '下載 PNG 圖片');
       downloadPngBtn.type = 'button';
-      const dlgHint = createEl(
-        'span',
-        'wf-meta',
-        '提示：目前為階段二極簡資訊線框版型，階段三可直接新增美術主題切換外觀。'
-      );
+      const dlgHint = createEl('span', 'wf-meta', '正在載入曲繪封面...');
       actionBar.append(downloadPngBtn, dlgHint);
 
       const previewWrap = createEl('div', 'wf-canvas-preview-wrap');
@@ -489,15 +492,62 @@ export const ratingModule = {
       previewCanvas.className = 'wf-canvas-preview';
       previewWrap.append(previewCanvas);
 
+      const playerProfile = scoresStore.getPlayer();
+      let loadedCoverMap = new Map();
+      let loadedPlayerAssets = null;
+      let dialogClosed = false;
+
       const redrawPreview = () => {
         renderB50ToCanvas(latestB50, {
           canvas: previewCanvas,
           themeId: themeSelect.value,
           playerName: playerNameInput.value,
+          player: playerProfile,
+          playerAssets: loadedPlayerAssets,
           siteTitle: SITE_CONFIG.siteTitle,
           exportedAt: new Date(),
+          dataset,
+          coverMap: loadedCoverMap,
         });
       };
+
+      const playerAssetsPromise = preloadPlayerCollectionImages(playerProfile).then((assets) => {
+        loadedPlayerAssets = assets;
+        if (!dialogClosed) redrawPreview();
+        return assets;
+      });
+
+      const coverLoadPromise = Promise.all([
+        playerAssetsPromise,
+        preloadB50CoverImages(latestB50, {
+          dataset,
+          onProgress: (done, total) => {
+            if (dialogClosed) return;
+            dlgHint.textContent = `正在載入曲繪封面（${done} / ${total}）...`;
+            if (done % 6 === 0 || done === total) {
+              redrawPreview();
+            }
+          },
+        }),
+      ]).then(([, map]) => {
+        loadedCoverMap = map;
+        if (!dialogClosed) {
+          redrawPreview();
+          dlgHint.textContent =
+            map.size > 0
+              ? `曲繪封面與玩家收藏載入完成（共 ${map.size} 張曲繪），可直接下載高解析度 PNG。`
+              : '預覽就緒（離線或無曲繪時將自動使用難度漸層背景），可直接下載 PNG。';
+        }
+        return map;
+      });
+
+      exportDialog.addEventListener(
+        'close',
+        () => {
+          dialogClosed = true;
+        },
+        { once: true }
+      );
 
       playerNameInput.addEventListener('input', () => {
         scoresStore.setPlayerName(playerNameInput.value);
@@ -508,12 +558,15 @@ export const ratingModule = {
       downloadPngBtn.addEventListener('click', async () => {
         downloadPngBtn.disabled = true;
         try {
+          dlgHint.textContent = '確認曲繪並輸出 PNG 中...';
+          await coverLoadPromise;
           redrawPreview();
           const d = new Date();
           const pad = (n) => String(n).padStart(2, '0');
           const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
           const filename = `maimai-b50-${latestB50.totalRating}-${stamp}.png`;
           await downloadCanvasAsPng(previewCanvas, filename);
+          dlgHint.textContent = `已下載 ${filename}`;
           setFeedback(`已匯出並下載 B50 圖片（${filename}）。`);
         } finally {
           downloadPngBtn.disabled = false;
@@ -741,9 +794,16 @@ export const ratingModule = {
           impactText = `目前 ${bucketName} 地板為 ${floor}，此成績低於或等於地板值，暫不會置換進榜。`;
         }
 
-        const selectedInfoLine = createEl('p', 'wf-meta');
-        selectedInfoLine.append(
-          document.createTextNode('已選譜面：'),
+        const selectedRow = createEl('div', 'wf-song-card-row');
+        selectedRow.append(
+          createSongJacketEl({
+            imageName: resolveImageName(selectedSheet, dataset),
+            title: selectedSheet.songTitle,
+            size: 'sm',
+          })
+        );
+        const selectedInfo = createEl('div', 'wf-song-card-info');
+        selectedInfo.append(
           createChartTitleButton({
             title: selectedSheet.songTitle,
             key: selectedSheet.key,
@@ -751,12 +811,17 @@ export const ratingModule = {
             type: selectedSheet.type,
             difficulty: selectedSheet.difficulty,
           }),
-          document.createTextNode(
-            `（${selectedSheet.type.toUpperCase()} ${DIFF_LABELS[selectedSheet.difficulty] || selectedSheet.difficulty}｜${sheetVer} → 歸類 ${bucketName}）`
-          )
+          createChartPillGroup({
+            type: selectedSheet.type,
+            difficulty: selectedSheet.difficulty,
+            constant: getSheetConstantForRegion(selectedSheet, settings.region),
+            level: selectedSheet.level,
+          }),
+          createEl('span', 'wf-meta', `${sheetVer} → 歸類 ${bucketName}`)
         );
+        selectedRow.append(selectedInfo);
 
-        calcResultBox.append(selectedInfoLine, createEl('p', 'wf-meta', impactText));
+        calcResultBox.append(selectedRow, createEl('p', 'wf-meta', impactText));
       } else {
         calcResultBox.append(
           createEl('p', 'wf-meta', '提示：上方從曲庫選取譜面後，即可預覽 B35／B15 歸類並直接儲存至我的成績。')
@@ -810,7 +875,16 @@ export const ratingModule = {
         const tdRank = createEl('td', '', String(index + 1));
 
         const tdTitle = document.createElement('td');
-        tdTitle.append(
+        const songCardRow = createEl('div', 'wf-song-card-row');
+        songCardRow.append(
+          createSongJacketEl({
+            imageName: resolveImageName(item, dataset),
+            title: item.title,
+            size: 'sm',
+          })
+        );
+        const songCardInfo = createEl('div', 'wf-song-card-info');
+        songCardInfo.append(
           createChartTitleButton({
             title: item.title,
             key: item.key,
@@ -818,12 +892,15 @@ export const ratingModule = {
             type: item.type,
             difficulty: item.difficulty,
           }),
-          createEl(
-            'div',
-            'wf-meta',
-            `${item.type.toUpperCase()} / ${DIFF_LABELS[item.difficulty] || item.difficulty.toUpperCase()} (Lv.${item.level || '-'})`
-          )
+          createChartPillGroup({
+            type: item.type,
+            difficulty: item.difficulty,
+            constant: item.constant,
+            level: item.level,
+          })
         );
+        songCardRow.append(songCardInfo);
+        tdTitle.append(songCardRow);
 
         const tdVer = createEl('td', '', item.version || '-');
         const tdConst = createEl('td', '', item.constant.toFixed(1));

@@ -3,11 +3,12 @@ import { eventBus } from '../core/eventBus.js';
 export const DXDATA_API_URL = 'https://miruku.dxrating.net/api/v1/dxdata';
 export const FALLBACK_DATA_URL = './data/songs-fallback.json';
 export const INTL_OVERRIDES_URL = './data/intl-version-overrides.json';
-export const CACHE_STORAGE_KEY = 'dx_tool_dxdata_cache_v4';
+export const CACHE_STORAGE_KEY = 'dx_tool_dxdata_cache_v5';
 const LEGACY_CACHE_KEYS = [
   'dx_tool_dxdata_cache_v1',
   'dx_tool_dxdata_cache_v2',
   'dx_tool_dxdata_cache_v3',
+  'dx_tool_dxdata_cache_v4',
 ];
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 小時
 const FETCH_TIMEOUT_MS = 12000;
@@ -234,6 +235,10 @@ export function compactDxData(raw) {
       v: songVersion,
       s: slimSheets,
     };
+    const imageName = String(song.imageName || '').trim();
+    if (imageName) {
+      compactSong.im = imageName;
+    }
     if (bpm !== null) {
       compactSong.b = bpm;
     }
@@ -251,7 +256,7 @@ export function compactDxData(raw) {
   }
 
   return {
-    v: 4,
+    v: 5,
     versions,
     songs,
   };
@@ -267,6 +272,7 @@ export function hydrateDxData(compact, meta) {
 
   const songs = [];
   const songById = new Map();
+  const songByTitle = new Map();
   const sheetByKey = new Map();
   const sheetByTitleLookup = new Map();
 
@@ -275,6 +281,7 @@ export function hydrateDxData(compact, meta) {
     let hasUtage = false;
     let hasStandard = false;
     const bpm = typeof s.b === 'number' && Number.isFinite(s.b) ? s.b : null;
+    const imageName = typeof s.im === 'string' ? s.im.trim() : '';
 
     for (const sh of s.s || []) {
       const isUtage = sh.t === 'utage';
@@ -288,6 +295,7 @@ export function hydrateDxData(compact, meta) {
         songTitle: s.ti,
         artist: s.ar,
         category: s.ca,
+        imageName,
         bpm,
         type: sh.t,
         difficulty: sh.d,
@@ -320,6 +328,7 @@ export function hydrateDxData(compact, meta) {
       title: s.ti,
       artist: s.ar,
       category: s.ca,
+      imageName,
       bpm,
       apiAliases: Array.isArray(s.al) ? s.al : [],
       version: s.v || hydratedSheets[0]?.version || '',
@@ -330,6 +339,9 @@ export function hydrateDxData(compact, meta) {
 
     songs.push(songObj);
     songById.set(songObj.songId, songObj);
+    if (!songByTitle.has(songObj.title)) {
+      songByTitle.set(songObj.title, songObj);
+    }
   }
 
   return {
@@ -337,6 +349,7 @@ export function hydrateDxData(compact, meta) {
     versionRank,
     songs,
     songById,
+    songByTitle,
     sheetByKey,
     sheetByTitleLookup,
     meta: { ...meta },
@@ -514,7 +527,7 @@ export class DxDataService {
       const raw = window.localStorage.getItem(CACHE_STORAGE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.data || parsed.data.v !== 4 || typeof parsed.savedAt !== 'number') {
+      if (!parsed || !parsed.data || parsed.data.v !== 5 || typeof parsed.savedAt !== 'number') {
         return null;
       }
       return parsed;

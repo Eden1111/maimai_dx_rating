@@ -68,6 +68,27 @@ export function normalizeFcStatus(status) {
   return '';
 }
 
+export function normalizeFsStatus(status) {
+  const lower = String(status || '').trim().toLowerCase();
+  if (['fs', 'fs+', 'fdx', 'fdx+'].includes(lower)) return lower;
+  if (lower === 'fsd') return 'fdx';
+  if (lower === 'fsd+') return 'fdx+';
+  return '';
+}
+
+export function computeDxStarsFromScore(dxScore, maxDxScore) {
+  const score = Number(dxScore);
+  const max = Number(maxDxScore);
+  if (!Number.isFinite(score) || !Number.isFinite(max) || max <= 0 || score < 0) return null;
+  const ratio = score / max;
+  if (ratio >= 0.97) return 5;
+  if (ratio >= 0.95) return 4;
+  if (ratio >= 0.93) return 3;
+  if (ratio >= 0.90) return 2;
+  if (ratio >= 0.85) return 1;
+  return 0;
+}
+
 export function matchesFcFilter(fcStatus, fcFilter) {
   if (!fcFilter) return true;
   const norm = normalizeFcStatus(fcStatus);
@@ -358,12 +379,24 @@ export function computeB50({
       apBonusEnabled,
     });
 
+    const maxDxScore =
+      sheet.noteCounts && Number(sheet.noteCounts.total) > 0
+        ? Number(sheet.noteCounts.total) * 3
+        : null;
+    const resolvedDxStars =
+      typeof record.dxStars === 'number' && record.dxStars >= 0 && record.dxStars <= 5
+        ? record.dxStars
+        : typeof record.dxScore === 'number' && maxDxScore
+          ? computeDxStarsFromScore(record.dxScore, maxDxScore)
+          : null;
+
     const entry = {
       key: sheet.key,
       recordKey: record.key,
       songId: sheet.songId,
       title: sheet.songTitle,
       artist: sheet.artist,
+      imageName: sheet.imageName || song?.imageName || '',
       type: sheet.type,
       difficulty: sheet.difficulty,
       level: sheet.level,
@@ -371,6 +404,9 @@ export function computeB50({
       version: sheetVersion,
       achievement: record.achievement,
       fcStatus: normalizeFcStatus(record.fcStatus),
+      fsStatus: normalizeFsStatus(record.fsStatus),
+      dxScore: typeof record.dxScore === 'number' ? record.dxScore : null,
+      dxStars: resolvedDxStars,
       playCount: typeof record.playCount === 'number' ? record.playCount : null,
       rank: calc.rank,
       factor: calc.factor,

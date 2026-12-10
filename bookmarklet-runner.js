@@ -86,15 +86,105 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const parseFc = (imgs) =>
-    imgs.some((s) => s.includes('_app') || s.includes('icon_app')) ? 'ap+' :
-    imgs.some((s) => s.includes('_ap') || s.includes('icon_ap')) ? 'ap' :
-    imgs.some((s) => s.includes('_fcp') || s.includes('icon_fcp')) ? 'fc+' :
-    imgs.some((s) => s.includes('_fc') || s.includes('icon_fc')) ? 'fc' : '';
+    imgs.some((s) => /icon_app\.png/i.test(s)) ? 'ap+' :
+    imgs.some((s) => /icon_ap\.png/i.test(s)) ? 'ap' :
+    imgs.some((s) => /icon_fcp\.png/i.test(s)) ? 'fc+' :
+    imgs.some((s) => /icon_fc\.png/i.test(s)) ? 'fc' : '';
+  const parseFs = (imgs) =>
+    imgs.some((s) => /icon_(?:fdxp|fsdp)\.png/i.test(s)) ? 'fdx+' :
+    imgs.some((s) => /icon_(?:fdx|fsd)\.png/i.test(s)) ? 'fdx' :
+    imgs.some((s) => /icon_fsp\.png/i.test(s)) ? 'fs+' :
+    imgs.some((s) => /icon_fs\.png/i.test(s)) ? 'fs' : '';
+  const parseDxStars = (imgs) => {
+    for (const s of imgs) {
+      const m = s.match(/dxstar_([1-5])\.png/i);
+      if (m) return parseInt(m[1], 10);
+    }
+    return null;
+  };
+  const calcDxStars = (sc, max) => {
+    if (!max || max < 30 || sc < 0 || sc > max) return null;
+    const r = sc / max;
+    return r >= 0.97 ? 5 : r >= 0.95 ? 4 : r >= 0.93 ? 3 : r >= 0.90 ? 2 : r >= 0.85 ? 1 : 0;
+  };
+
+  const toAbsUrl = (u) => {
+    if (!u) return '';
+    try {
+      return new URL(u, location.origin).href;
+    } catch {
+      return '';
+    }
+  };
+  const imgUrlToDataUrl = async (url, maxWidth = 0, mime = 'image/png', quality = 0.88) => {
+    const abs = toAbsUrl(url);
+    if (!abs) return '';
+    try {
+      const res = await fetch(abs, { credentials: 'include' });
+      if (!res.ok) return '';
+      const blob = await res.blob();
+      if (!maxWidth) {
+        return await new Promise((resolve) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(typeof fr.result === 'string' ? fr.result : '');
+          fr.onerror = () => resolve('');
+          fr.readAsDataURL(blob);
+        });
+      }
+      const objUrl = URL.createObjectURL(blob);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = objUrl;
+        });
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) return '';
+        const scale = w > maxWidth ? maxWidth / w : 1;
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(w * scale));
+        cv.height = Math.max(1, Math.round(h * scale));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        return cv.toDataURL(mime, quality);
+      } finally {
+        URL.revokeObjectURL(objUrl);
+      }
+    } catch {
+      return '';
+    }
+  };
+  const parseTrophyRarity = (doc) => {
+    const cls = doc.querySelector('.trophy_block')?.className || '';
+    if (/rainbow/i.test(cls)) return 'rainbow';
+    if (/gold/i.test(cls)) return 'gold';
+    if (/silver/i.test(cls)) return 'silver';
+    if (/bronze/i.test(cls)) return 'bronze';
+    return 'normal';
+  };
 
   try {
-    setStatus('讀取玩家資料中...', 5);
+    setStatus('讀取玩家資料與收藏外觀（頭像／稱號／橫幅／段位）...', 5);
     let playerName = document.querySelector('.name_block')?.textContent?.trim() || '';
     let officialRating = parseInt(document.querySelector('.rating_block')?.textContent?.trim() || '0', 10) || 0;
+    const playerCollection = {
+      trophyText: '',
+      trophyRarity: 'normal',
+      iconDataUrl: '',
+      plateDataUrl: '',
+      frameDataUrl: '',
+      ratingBaseDataUrl: '',
+      courseRankDataUrl: '',
+      classRankDataUrl: '',
+    };
+    let iconUrl = '';
+    let plateUrl = '';
+    let frameUrl = '';
+    let ratingBaseUrl = '';
+    let courseRankUrl = '';
+    let classRankUrl = '';
+
     try {
       const hr = await fetch('/maimai-mobile/home/', { credentials: 'include' });
       if (hr.ok) {
@@ -103,8 +193,61 @@
         const hrt = parseInt(hd.querySelector('.rating_block')?.textContent?.trim() || '0', 10);
         if (hn) playerName = hn;
         if (hrt > 0) officialRating = hrt;
+        playerCollection.trophyText =
+          hd.querySelector('.trophy_inner_block span')?.textContent?.trim() ||
+          hd.querySelector('.trophy_inner_block')?.textContent?.trim() ||
+          '';
+        playerCollection.trophyRarity = parseTrophyRarity(hd);
+        iconUrl =
+          hd.querySelector('.basic_block img[src*="/Icon/"]')?.getAttribute('src') ||
+          hd.querySelector('img[src*="/Icon/"]')?.getAttribute('src') ||
+          hd.querySelector('.basic_block img.w_112')?.getAttribute('src') ||
+          '';
+        plateUrl = hd.querySelector('img[src*="/Plate/"]')?.getAttribute('src') || '';
+        ratingBaseUrl = hd.querySelector('img[src*="rating_base"]')?.getAttribute('src') || '';
+        courseRankUrl = hd.querySelector('img[src*="course_rank"]')?.getAttribute('src') || '';
+        classRankUrl = hd.querySelector('img[src*="class_rank"]')?.getAttribute('src') || '';
       }
     } catch {}
+
+    try {
+      const npr = await fetch('/maimai-mobile/collection/nameplate/', { credentials: 'include' });
+      if (npr.ok) {
+        const npd = new DOMParser().parseFromString(await npr.text(), 'text/html');
+        const eqp =
+          npd.querySelector('.see_through_block img[src*="/Plate/"]')?.getAttribute('src') ||
+          npd.querySelector('img[src*="/Plate/"]')?.getAttribute('src') ||
+          '';
+        if (eqp) plateUrl = eqp;
+      }
+    } catch {}
+
+    try {
+      const frr = await fetch('/maimai-mobile/collection/frame/', { credentials: 'include' });
+      if (frr.ok) {
+        const frd = new DOMParser().parseFromString(await frr.text(), 'text/html');
+        const eqf =
+          frd.querySelector('.see_through_block img[src*="/Frame/"]')?.getAttribute('src') ||
+          frd.querySelector('img[src*="/Frame/"]')?.getAttribute('src') ||
+          '';
+        if (eqf) frameUrl = eqf;
+      }
+    } catch {}
+
+    const [iconD, plateD, frameD, rtBaseD, courseD, classD] = await Promise.all([
+      imgUrlToDataUrl(iconUrl, 160, 'image/png'),
+      imgUrlToDataUrl(plateUrl, 720, 'image/jpeg', 0.85),
+      imgUrlToDataUrl(frameUrl, 720, 'image/jpeg', 0.82),
+      imgUrlToDataUrl(ratingBaseUrl, 0),
+      imgUrlToDataUrl(courseRankUrl, 0),
+      imgUrlToDataUrl(classRankUrl, 0),
+    ]);
+    playerCollection.iconDataUrl = iconD;
+    playerCollection.plateDataUrl = plateD;
+    playerCollection.frameDataUrl = frameD;
+    playerCollection.ratingBaseDataUrl = rtBaseD;
+    playerCollection.courseRankDataUrl = courseD;
+    playerCollection.classRankDataUrl = classD;
 
     setStatus('讀取最近 50 首遊玩紀錄...', 12);
     const recentPlays = [];
@@ -196,10 +339,21 @@
           const type = ks.includes('music_standard') || el.closest('#sta') !== null ? 'std' : 'dx';
           const imgs = [...el.querySelectorAll('img')].map((im) => im.getAttribute('src') || '');
           const fcStatus = parseFc(imgs);
+          const fsStatus = parseFs(imgs);
+          const dxStarFromIcon = parseDxStars(imgs);
+          const dxEl = [...el.querySelectorAll('.music_score_block')].find(
+            (n) => !n.textContent.includes('%')
+          );
+          const dxScoreRaw = dxEl ? parseInt(dxEl.textContent.replace(/[^\d]/g, ''), 10) : NaN;
+          const dxScore = Number.isFinite(dxScoreRaw) && dxScoreRaw >= 0 ? dxScoreRaw : null;
           const mk = `${songId}::${type}::${key}`;
           const prev = recordMap.get(mk);
           if (!prev || achievement > prev.achievement) {
-            recordMap.set(mk, { songId, type, difficulty: key, achievement, fcStatus });
+            const entryObj = { songId, type, difficulty: key, achievement, fcStatus };
+            if (fsStatus) entryObj.fsStatus = fsStatus;
+            if (dxScore !== null) entryObj.dxScore = dxScore;
+            if (dxStarFromIcon !== null) entryObj.dxStars = dxStarFromIcon;
+            recordMap.set(mk, entryObj);
           }
           const idxVal =
             el.querySelector('input[name="idx"]')?.value ||
@@ -255,11 +409,32 @@
             const dd = new DOMParser().parseFromString(await dr.text(), 'text/html');
             diffCls.forEach(([dk, cn]) => {
               dd.querySelectorAll(`.${cn}`).forEach((blk) => {
-                const m = blk.textContent.match(/(?:PLAY\s*COUNT|プレイ回数)\D*(\d+)/i);
-                if (!m) return;
-                const pc = parseInt(m[1], 10);
                 const rec = recordMap.get(`${info.songId}::${info.type}::${dk}`);
-                if (rec && Number.isFinite(pc)) rec.playCount = pc;
+                if (!rec) return;
+                const m = blk.textContent.match(/(?:PLAY\s*COUNT|プレイ回数)\D*(\d+)/i);
+                if (m) {
+                  const pc = parseInt(m[1], 10);
+                  if (Number.isFinite(pc)) rec.playCount = pc;
+                }
+                const blkImgs = [...blk.querySelectorAll('img')].map((im) => im.getAttribute('src') || '');
+                const stIcon = parseDxStars(blkImgs);
+                if (stIcon !== null) rec.dxStars = stIcon;
+                const dxImg = blk.querySelector('img[src*="deluxscore"]');
+                const dxScopeText = (dxImg?.parentElement?.textContent || blk.textContent || '')
+                  .replace(/\b\d{4}\s*\/\s*\d{1,2}\s*\/\s*\d{1,2}\b/g, ' ');
+                const ratioMatches = [...dxScopeText.matchAll(/(\d[\d,]*)\s*\/\s*(\d[\d,]*)/g)];
+                for (const rm of ratioMatches) {
+                  const sc = parseInt(rm[1].replace(/,/g, ''), 10);
+                  const mx = parseInt(rm[2].replace(/,/g, ''), 10);
+                  if (Number.isFinite(sc) && Number.isFinite(mx) && mx >= 30 && sc >= 0 && sc <= mx) {
+                    rec.dxScore = sc;
+                    if (stIcon === null) {
+                      const st = calcDxStars(sc, mx);
+                      if (st !== null) rec.dxStars = st;
+                    }
+                    break;
+                  }
+                }
               });
             });
             fetchedCount++;
@@ -284,10 +459,10 @@
     }
 
     const jsonText = JSON.stringify({
-      schemaVersion: '1.1.0',
+      schemaVersion: '1.2.0',
       exportedAt: new Date().toISOString(),
       source: 'maimaidx-net-bookmarklet',
-      player: { name: playerName, rating: officialRating },
+      player: { name: playerName, rating: officialRating, ...playerCollection },
       records,
       recentPlays: recentPlays.slice(0, 50),
     });

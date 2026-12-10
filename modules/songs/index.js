@@ -14,6 +14,11 @@ import { normalizeForSearch } from '../../js/utils/zhConverter.js';
 import { calculateSingleRating, FC_STATUS_OPTIONS } from '../../js/services/ratingCalculator.js';
 import { getSongSorterById, getSongSorters } from './sorters.js';
 import { SheetDetailModal } from './detailModal.js';
+import {
+  createChartPillGroup,
+  createSongJacketEl,
+  resolveImageName,
+} from '../_shared/songJacket.js';
 
 const UTAGE_MODE_VALUE = '__UTAGE__';
 const FAVORITES_MODE_VALUE = '__FAVORITES__';
@@ -118,15 +123,31 @@ export const songsModule = {
       const body = createEl('div', 'wf-dialog-body');
 
       const dlgHeader = createEl('header', 'wf-dialog-header');
+      const headerMain = createEl('div', 'wf-dialog-header-main');
+      headerMain.append(
+        createSongJacketEl({
+          imageName: resolveImageName(song, dataset),
+          title: song.title,
+          size: 'md',
+        })
+      );
       const titleWrap = createEl('div', 'wf-dialog-title-wrap');
       titleWrap.append(
-        createEl('span', 'wf-tag', `${typeLabel} ${diffLabel}｜定數 ${sheet.constant.toFixed(1)}`),
-        createEl('h2', '', song.title)
+        createEl('h2', '', song.title),
+        createChartPillGroup({
+          type: sheet.type,
+          difficulty: sheet.difficulty,
+          constant: sheet.constant,
+          level: sheet.level,
+          isUtage: sheet.isUtage,
+          utagePrefix: sheet.utagePrefix,
+        })
       );
+      headerMain.append(titleWrap);
       const closeBtn = createEl('button', 'wf-button wf-button-sm', '關閉 ✕');
       closeBtn.type = 'button';
       closeBtn.addEventListener('click', closeScoreDialog);
-      dlgHeader.append(titleWrap, closeBtn);
+      dlgHeader.append(headerMain, closeBtn);
 
       const form = document.createElement('form');
       form.className = 'wf-section';
@@ -781,6 +802,12 @@ export const songsModule = {
           );
         });
 
+        const jacketEl = createSongJacketEl({
+          imageName: resolveImageName(song, dataset),
+          title: song.title,
+          size: 'md',
+        });
+
         const titleWrap = createEl('div', 'wf-song-title-wrap');
         const bpmLabel = song.bpm !== null ? `BPM ${song.bpm}` : 'BPM -';
         titleWrap.append(
@@ -788,7 +815,7 @@ export const songsModule = {
           createEl('span', 'wf-meta', `${song.artist || '未知曲師'}｜${bpmLabel}`)
         );
 
-        leftGroup.append(songFavBtn, titleWrap);
+        leftGroup.append(songFavBtn, jacketEl, titleWrap);
 
         // 歌曲右區：分類、譜面摘要與收藏／記分計數
         const metaWrap = createEl('div', 'wf-song-meta-wrap');
@@ -863,15 +890,15 @@ export const songsModule = {
           });
 
           info.append(
-            createEl('span', 'wf-tag', typeLabel),
-            createEl('strong', '', diffLabel),
-            createEl(
-              'span',
-              '',
-              sheet.isUtage
-                ? `Lv.${sheet.level || '-'}`
-                : `Lv.${sheet.level || '-'}（定數 ${sheet.constant.toFixed(1)}）`
-            ),
+            createChartPillGroup({
+              type: sheet.type,
+              difficulty: sheet.difficulty,
+              constant: sheet.constant,
+              level: sheet.level,
+              isUtage: sheet.isUtage,
+              utagePrefix: sheet.utagePrefix,
+            }),
+            createEl('span', 'wf-meta', `Lv.${sheet.level || '-'}`),
             createEl('span', 'wf-meta', `譜師：${sheet.noteDesigner || '-'}`),
             createEl('span', 'wf-meta', `版本：${sheetVer || '-'}`)
           );

@@ -11,6 +11,11 @@ import {
   groupRecentPlaysIntoCredits,
 } from '../../js/services/playAnalyzer.js';
 import { createChartTitleButton } from '../../js/core/sheetDetailViewer.js';
+import {
+  createChartPillGroup,
+  createSongJacketEl,
+  resolveImageName,
+} from '../_shared/songJacket.js';
 
 const DIFF_LABELS = Object.freeze({
   basic: 'BAS',
@@ -45,16 +50,34 @@ function createEl(tag, className, text) {
   return el;
 }
 
-function formatChartLabel(item) {
-  const typeText = String(item.type || '').toUpperCase();
-  const diffText = DIFF_LABELS[item.difficulty] || String(item.difficulty || '').toUpperCase();
-  const constText =
-    item.constant !== null && item.constant !== undefined
-      ? `定數 ${Number(item.constant).toFixed(1)}`
-      : item.level
-        ? `Lv.${item.level}`
-        : '';
-  return `${typeText} ${diffText}${constText ? `（${constText}）` : ''}`;
+function createSongTitleWithJacket(item, dataset) {
+  const row = createEl('div', 'wf-song-card-row');
+  row.append(
+    createSongJacketEl({
+      imageName: resolveImageName(item, dataset),
+      title: item.title,
+      size: 'sm',
+    })
+  );
+  const info = createEl('div', 'wf-song-card-info');
+  info.append(
+    createChartTitleButton({
+      title: item.title,
+      key: item.key,
+      songId: item.songId,
+      type: item.type,
+      difficulty: item.difficulty,
+    }),
+    createChartPillGroup({
+      type: item.type,
+      difficulty: item.difficulty,
+      constant: item.constant,
+      level: item.level,
+      isUtage: item.type === 'utage' || item.difficulty === 'utage',
+    })
+  );
+  row.append(info);
+  return row;
 }
 
 let activeCleanup = null;
@@ -228,16 +251,7 @@ export const slot2Module = {
           const trackLabel = t.trackNo ? `TRACK 0${t.trackNo}` : '-';
 
           const tdTitle = document.createElement('td');
-          tdTitle.append(
-            createChartTitleButton({
-              title: t.title,
-              key: t.key,
-              songId: t.songId,
-              type: t.type,
-              difficulty: t.difficulty,
-            }),
-            createEl('div', 'wf-meta', formatChartLabel(t))
-          );
+          tdTitle.append(createSongTitleWithJacket(t, dataset));
 
           let compareText = '-';
           if (t.isNewRecord) {
@@ -303,16 +317,7 @@ export const slot2Module = {
       frequentRows.forEach((item, idx) => {
         const tr = document.createElement('tr');
         const tdTitle = document.createElement('td');
-        tdTitle.append(
-          createChartTitleButton({
-            title: item.title,
-            key: item.key,
-            songId: item.songId,
-            type: item.type,
-            difficulty: item.difficulty,
-          }),
-          createEl('div', 'wf-meta', formatChartLabel(item))
-        );
+        tdTitle.append(createSongTitleWithJacket(item, dataset));
         tr.append(
           createEl('td', '', String(idx + 1)),
           tdTitle,
@@ -376,16 +381,7 @@ export const slot2Module = {
       stuckRows.forEach((item) => {
         const tr = document.createElement('tr');
         const tdTitle = document.createElement('td');
-        tdTitle.append(
-          createChartTitleButton({
-            title: item.title,
-            key: item.key,
-            songId: item.songId,
-            type: item.type,
-            difficulty: item.difficulty,
-          }),
-          createEl('div', 'wf-meta', formatChartLabel(item))
-        );
+        tdTitle.append(createSongTitleWithJacket(item, dataset));
 
         const advice = item.isHighFrequency
           ? '近期多次明顯低於最佳，建議先暫停連打、換曲或休息避免養成手癖。'
@@ -475,16 +471,7 @@ export const slot2Module = {
       rows.forEach((item) => {
         const tr = document.createElement('tr');
         const tdTitle = document.createElement('td');
-        tdTitle.append(
-          createChartTitleButton({
-            title: item.title,
-            key: item.key,
-            songId: item.songId,
-            type: item.type,
-            difficulty: item.difficulty,
-          }),
-          createEl('div', 'wf-meta', formatChartLabel(item))
-        );
+        tdTitle.append(createSongTitleWithJacket(item, dataset));
         tr.append(
           tdTitle,
           createEl('td', '', item.bucket),
@@ -574,6 +561,11 @@ export const slot2Module = {
           tier.recommendedCharts.forEach((c) => {
             const chip = createEl('span', 'wf-rec-chip');
             chip.append(
+              createSongJacketEl({
+                imageName: resolveImageName(c, dataset),
+                title: c.title,
+                size: 'xs',
+              }),
               createChartTitleButton({
                 title: c.title,
                 key: c.key,
@@ -581,12 +573,15 @@ export const slot2Module = {
                 type: c.type,
                 difficulty: c.difficulty,
               }),
-              createEl(
-                'span',
-                'wf-meta',
-                `[${c.type.toUpperCase()} ${DIFF_LABELS[c.difficulty] || c.difficulty} ${c.constant.toFixed(1)}${c.currentAcc !== null ? `，目前 ${c.currentAcc.toFixed(2)}%` : ''}]`
-              )
+              createChartPillGroup({
+                type: c.type,
+                difficulty: c.difficulty,
+                constant: c.constant,
+              })
             );
+            if (c.currentAcc !== null) {
+              chip.append(createEl('span', 'wf-meta', `目前 ${c.currentAcc.toFixed(2)}%`));
+            }
             recRow.append(chip);
           });
           sampleBlock.append(recRow);

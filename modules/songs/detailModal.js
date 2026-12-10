@@ -10,6 +10,11 @@ import {
   calculateNoteLossAnalysis,
   calculateRankRatingTable,
 } from '../../js/services/sheetAnalytics.js';
+import {
+  createChartPillGroup,
+  createSongJacketEl,
+  resolveImageName,
+} from '../_shared/songJacket.js';
 
 const DIFFICULTY_LABELS = Object.freeze({
   basic: 'BASIC',
@@ -111,25 +116,34 @@ export class SheetDetailModal {
 
     // 1. 標題列與收藏／關閉按鈕
     const header = createEl('header', 'wf-dialog-header');
+    const headerMain = createEl('div', 'wf-dialog-header-main');
     const titleBlock = createEl('div', 'wf-dialog-title-wrap');
 
-    const typeLabel = TYPE_LABELS[sheet.type] || sheet.type.toUpperCase();
-    const diffLabel = sheet.isUtage
-      ? `[${sheet.utagePrefix}] ${sheet.difficulty}`
-      : DIFFICULTY_LABELS[sheet.difficulty] || sheet.difficulty.toUpperCase();
+    const sheetConst = getSheetConstantForRegion(sheet, region);
+    const jacketImageName = resolveImageName(this._currentCtx?.song || sheet) || resolveImageName(sheet);
+    headerMain.append(
+      createSongJacketEl({
+        imageName: jacketImageName,
+        title: sheet.songTitle,
+        size: 'lg',
+      })
+    );
 
     const badges = createEl('div', 'wf-inline-controls');
     badges.append(
-      createEl('span', 'wf-tag', typeLabel),
-      createEl('span', 'wf-tag', diffLabel),
+      createChartPillGroup({
+        type: sheet.type,
+        difficulty: sheet.difficulty,
+        constant: sheet.isUtage ? null : sheetConst,
+        level: sheet.level,
+        isUtage: sheet.isUtage,
+        utagePrefix: sheet.utagePrefix,
+      }),
       createEl('span', 'wf-tag', `Lv.${sheet.level || '-'}`)
     );
-    const sheetConst = getSheetConstantForRegion(sheet, region);
-    if (!sheet.isUtage) {
-      badges.append(createEl('span', 'wf-tag', `定數 ${sheetConst.toFixed(1)}`));
-    }
 
-    titleBlock.append(badges, createEl('h2', '', sheet.songTitle));
+    titleBlock.append(createEl('h2', '', sheet.songTitle), badges);
+    headerMain.append(titleBlock);
 
     const headerActions = createEl('div', 'wf-inline-controls');
 
@@ -151,7 +165,7 @@ export class SheetDetailModal {
     closeBtn.addEventListener('click', () => this.close());
 
     headerActions.append(favBtn, closeBtn);
-    header.append(titleBlock, headerActions);
+    header.append(headerMain, headerActions);
     container.append(header);
 
     // 2. 基本曲目與譜面資訊
