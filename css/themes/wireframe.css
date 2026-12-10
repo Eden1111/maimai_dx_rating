@@ -1,0 +1,35 @@
+/*
+ * 世代視覺主題：極簡線框（原版 Classic Wireframe）
+ * - 隱藏裝飾背景畫布，完整維持 wireframe.css 的原版黑白灰線框外觀
+ * - 僅保留左下角極簡主題切換按鈕，方便隨時切回 CiRCLE / PRiSM 等世代主題
+ */
+
+html[data-theme="wireframe"] .th-bg {
+  display: none !important;
+}
+
+html[data-theme="wireframe"] .th-switcher-trigger {
+  border-radius: 0;
+  border: 1px solid #333333;
+  box-shadow: none;
+  background: #ffffff;
+  color: #1a1a1a;
+}
+
+html[data-theme="wireframe"] .th-switcher-menu {
+  border-radius: 0;
+  border: 1px solid #333333;
+  box-shadow: none;
+}
+
+html[data-theme="wireframe"] .th-switcher-option {
+  border-radius: 0;
+}
+
+html[data-theme="wireframe"] .th-top-btn {
+  border-radius: 0;
+  border: 1px solid #333333;
+  background: #ffffff;
+  color: #1a1a1a;
+  box-shadow: none;
+}

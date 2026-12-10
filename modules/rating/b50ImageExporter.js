@@ -49,6 +49,77 @@ const OFFICIAL_ICON_FILES = Object.freeze({
 const _officialIconCache = new Map();
 let _officialIconsPromise = null;
 
+/** @type {Map<string, HTMLImageElement | null>} */
+const _themeAssetCache = new Map();
+/** @type {Map<string, Promise<Map<string, HTMLImageElement | null>>>} */
+const _themeAssetPromises = new Map();
+
+const THEME_ASSET_FILES = Object.freeze({
+  circle: Object.freeze({
+    pattern: '../../assets/themes/circle/bg_pattern.png',
+    tl: '../../assets/themes/circle/top_left.png',
+    tr: '../../assets/themes/circle/top_right_pc.png',
+    bl: '../../assets/themes/circle/bottom_left_pc.png',
+    br: '../../assets/themes/circle/bottom_right.png',
+    hdrLeft: '../../assets/themes/circle/icon_header_left.png',
+    hdrRight: '../../assets/themes/circle/icon_header_right.png',
+    logo: '../../assets/themes/circle/logo.png',
+  }),
+  magical: Object.freeze({
+    scenery: '../../assets/themes/magical/sp_bg_02.png',
+    cloud: '../../assets/themes/magical/cloud_01.png',
+    note1: '../../assets/themes/magical/note_01.png',
+    note2: '../../assets/themes/magical/note_02.png',
+    front: '../../assets/themes/magical/front.png',
+    titleBase: '../../assets/themes/magical/title_base.png',
+    logo: '../../assets/themes/magical/logo.png',
+  }),
+});
+
+function resolveRelativeAssetUrl(relPath) {
+  try {
+    return new URL(relPath, import.meta.url).href;
+  } catch {
+    return relPath.replace(/^\.\.\/\.\.\//, './');
+  }
+}
+
+/**
+ * 預載指定世代主題的本地同源圖片素材（無 CORS Canvas 汙染問題）
+ */
+export function preloadB50ThemeImages(themeId) {
+  const key = String(themeId || '').toLowerCase();
+  const manifest = THEME_ASSET_FILES[key];
+  if (!manifest) return Promise.resolve(_themeAssetCache);
+  if (_themeAssetPromises.has(key)) return _themeAssetPromises.get(key);
+
+  const p = Promise.all(
+    Object.entries(manifest).map(async ([slot, relPath]) => {
+      const cacheKey = `${key}:${slot}`;
+      if (_themeAssetCache.has(cacheKey)) return;
+      const img = await loadLocalIconImage(resolveRelativeAssetUrl(relPath), 5000);
+      _themeAssetCache.set(cacheKey, img);
+    })
+  ).then(() => _themeAssetCache);
+
+  _themeAssetPromises.set(key, p);
+  return p;
+}
+
+function getThemeAsset(themeId, slot) {
+  return _themeAssetCache.get(`${themeId}:${slot}`) || null;
+}
+
+/**
+ * 將網站目前啟用的世代主題（data-theme）對應至 B50 圖片主題 ID
+ */
+export function resolveB50ThemeForSiteTheme(siteThemeId) {
+  const norm = String(siteThemeId || '').trim().toLowerCase();
+  if (norm === 'circle' || norm === 'magical' || norm === 'prism') return norm;
+  if (norm === 'wireframe') return 'wireframe-basic';
+  return 'circle';
+}
+
 function resolveOfficialIconUrl(filename) {
   try {
     return new URL(`../../assets/icons/${filename}`, import.meta.url).href;
@@ -143,7 +214,7 @@ const _coverCache = new Map();
  */
 export const DEFAULT_WIREFRAME_THEME = Object.freeze({
   id: 'wireframe-basic',
-  name: '曲繪卡片（預設）',
+  name: '極簡白底（原版）',
   description: '外框維持原版極簡線框，格子內顯示曲繪封面、DX 星數與 FC/AP/FS 圖示徽章。',
   palette: Object.freeze({
     canvasBg: '#ffffff',
@@ -185,13 +256,490 @@ export const DEFAULT_WIREFRAME_THEME = Object.freeze({
   hooks: Object.freeze({
     drawBackground: null,
     drawHeader: null,
+    drawSectionTitle: null,
     drawCard: null,
     drawFooter: null,
   }),
 });
 
+/* =========================================================
+ * 多世代 B50 匯出背景／標題／頁尾繪製函式（CiRCLE / MAGiCAL / PRiSM）
+ * ========================================================= */
+
+function drawCircleB50Background(ctx, width, height) {
+  // 1. 外框虹彩漸層（比照 maimai.sega.com .bg.circle）
+  const outerGrad = ctx.createLinearGradient(0, 0, 0, height);
+  outerGrad.addColorStop(0, '#55e5fd');
+  outerGrad.addColorStop(0.12, '#bf9cff');
+  outerGrad.addColorStop(0.24, '#ff97ef');
+  outerGrad.addColorStop(0.38, '#fc9ccc');
+  outerGrad.addColorStop(0.5, '#ffbcd7');
+  outerGrad.addColorStop(0.62, '#fc9ccc');
+  outerGrad.addColorStop(0.75, '#ff97ef');
+  outerGrad.addColorStop(0.88, '#bf9cff');
+  outerGrad.addColorStop(1, '#55e5fd');
+  ctx.fillStyle = outerGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  // 2. 內縮圓角粉紫藍星軌畫布
+  const inset = 14;
+  const innerW = width - inset * 2;
+  const innerH = height - inset * 2;
+  ctx.save();
+  drawRoundedRectPath(ctx, inset, inset, innerW, innerH, 28);
+  ctx.clip();
+
+  const innerGrad = ctx.createRadialGradient(
+    width * 0.5,
+    height * 0.36,
+    60,
+    width * 0.5,
+    height * 0.45,
+    Math.max(width, height) * 0.72
+  );
+  innerGrad.addColorStop(0, '#ffbcd7');
+  innerGrad.addColorStop(0.32, '#fc9ccc');
+  innerGrad.addColorStop(0.55, '#ff97ef');
+  innerGrad.addColorStop(0.78, '#bf9cff');
+  innerGrad.addColorStop(1, '#55e5fd');
+  ctx.fillStyle = innerGrad;
+  ctx.fillRect(inset, inset, innerW, innerH);
+
+  // 官方同心圓透視網格圖騰（上下各疊一層覆蓋長畫布）
+  const patternImg = getThemeAsset('circle', 'pattern');
+  if (patternImg && patternImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.34;
+    const pSize = Math.max(width * 1.15, 1300);
+    ctx.drawImage(patternImg, (width - pSize) / 2, -pSize * 0.16, pSize, pSize);
+    ctx.drawImage(patternImg, (width - pSize) / 2, height - pSize * 0.84, pSize, pSize);
+    ctx.restore();
+  }
+
+  // 官方 CiRCLE 四角絲帶
+  const tl = getThemeAsset('circle', 'tl');
+  if (tl && tl.naturalWidth > 0) {
+    const w = 420;
+    const h = w * (tl.naturalHeight / tl.naturalWidth);
+    ctx.drawImage(tl, inset, inset, w, h);
+  }
+  const tr = getThemeAsset('circle', 'tr');
+  if (tr && tr.naturalWidth > 0) {
+    const w = 230;
+    const h = w * (tr.naturalHeight / tr.naturalWidth);
+    ctx.drawImage(tr, width - inset - w, inset, w, h);
+  }
+  const bl = getThemeAsset('circle', 'bl');
+  if (bl && bl.naturalWidth > 0) {
+    const w = 135;
+    const h = w * (bl.naturalHeight / bl.naturalWidth);
+    ctx.drawImage(bl, inset, height - inset - h, w, h);
+  }
+  const br = getThemeAsset('circle', 'br');
+  if (br && br.naturalWidth > 0) {
+    const w = 340;
+    const h = w * (br.naturalHeight / br.naturalWidth);
+    ctx.drawImage(br, width - inset - w, height - inset - h, w, h);
+  }
+
+  ctx.restore();
+
+  // 內框細白光邊
+  ctx.save();
+  drawRoundedRectPath(ctx, inset + 0.5, inset + 0.5, innerW - 1, innerH - 1, 28);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCircleSectionTitle(ctx, x, y, title, theme) {
+  const { typography } = theme;
+  ctx.save();
+  ctx.font = `800 19px ${typography.fontFamily}`;
+  const textW = ctx.measureText(title).width;
+  const leftIcon = getThemeAsset('circle', 'hdrLeft');
+  const rightIcon = getThemeAsset('circle', 'hdrRight');
+  const iconW = leftIcon ? 20 : 0;
+  const iconH = 23;
+  const padX = 18;
+  const pillH = 34;
+  const pillW = padX * 2 + textW + (iconW ? (iconW + 8) * 2 : 0);
+  const pillY = y + 3;
+
+  // 硬陰影白膠囊
+  drawRoundedRectPath(ctx, x + 5, pillY + 5, pillW, pillH, 17);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+  ctx.fill();
+
+  drawRoundedRectPath(ctx, x, pillY, pillW, pillH, 17);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  ctx.fill();
+
+  let curX = x + padX;
+  const centerY = pillY + pillH / 2;
+  if (leftIcon && leftIcon.naturalWidth > 0) {
+    ctx.drawImage(leftIcon, curX, centerY - iconH / 2, iconW, iconH);
+    curX += iconW + 8;
+  }
+
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#0b3871';
+  ctx.fillText(title, curX, centerY + 0.5);
+  curX += textW + 8;
+
+  if (rightIcon && rightIcon.naturalWidth > 0) {
+    ctx.drawImage(rightIcon, curX, centerY - iconH / 2, iconW, iconH);
+  }
+  ctx.restore();
+}
+
+function drawCircleFooter(ctx, rect, b50, options, theme) {
+  const { x, y, w } = rect;
+  const { typography } = theme;
+  const h = 42;
+
+  ctx.save();
+  drawRoundedRectPath(ctx, x + 5, y + 5, w, h, 21);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+  ctx.fill();
+
+  drawRoundedRectPath(ctx, x, y, w, h, 21);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  ctx.fill();
+
+  // 頂部桃紅置中飾條
+  const capW = Math.min(340, w * 0.45);
+  drawRoundedRectPath(ctx, x + (w - capW) / 2, y, capW, 4, 2);
+  ctx.fillStyle = '#f93eac';
+  ctx.fill();
+
+  let leftTextX = x + 20;
+  const logo = getThemeAsset('circle', 'logo');
+  if (logo && logo.naturalWidth > 0) {
+    const lh = 22;
+    const lw = lh * (logo.naturalWidth / logo.naturalHeight);
+    ctx.drawImage(logo, leftTextX, y + (h - lh) / 2, lw, lh);
+    leftTextX += lw + 12;
+  }
+
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0b3871';
+  ctx.font = `700 13px ${typography.fontFamily}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(options.siteTitle || 'maimai DX B50', leftTextX, y + h / 2 + 1);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#4a6388';
+  ctx.font = `600 12.5px ${typography.fontFamily}`;
+  ctx.fillText(`CiRCLE Style · 產生時間：${formatExportTime(options.exportedAt)}`, x + w - 20, y + h / 2 + 1);
+  ctx.restore();
+}
+
+function drawMagicalB50Background(ctx, width, height) {
+  // 1. 碧藍魔法王國天空漸層
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+  skyGrad.addColorStop(0, '#2ba2e6');
+  skyGrad.addColorStop(0.32, '#5cc9f8');
+  skyGrad.addColorStop(0.66, '#9aefff');
+  skyGrad.addColorStop(1, '#3ec7d8');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  // 2. 上方飄浮雲朵與魔法音符
+  const cloud = getThemeAsset('magical', 'cloud');
+  if (cloud && cloud.naturalWidth > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.68;
+    ctx.drawImage(cloud, -40, -30, 420, 420);
+    ctx.drawImage(cloud, width - 380, 40, 380, 380);
+    ctx.restore();
+  }
+  const note1 = getThemeAsset('magical', 'note1');
+  if (note1 && note1.naturalWidth > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(note1, width - 190, 26, 150, 75);
+    ctx.restore();
+  }
+  const note2 = getThemeAsset('magical', 'note2');
+  if (note2 && note2.naturalWidth > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.8;
+    ctx.drawImage(note2, 18, 200, 88, 115);
+    ctx.restore();
+  }
+
+  // 3. 官方魔法城堡／彩虹／水藍湖景（sp_bg_02.png 鋪於中下方）
+  const scenery = getThemeAsset('magical', 'scenery');
+  if (scenery && scenery.naturalWidth > 0) {
+    const drawW = width;
+    const drawH = Math.max(width * (scenery.naturalHeight / scenery.naturalWidth), height * 0.56);
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.drawImage(scenery, 0, height - drawH, drawW, drawH);
+    ctx.restore();
+  }
+
+  // 4. 底部官方草地石板前景條
+  const front = getThemeAsset('magical', 'front');
+  if (front && front.naturalWidth > 0) {
+    const fh = 64;
+    const fw = fh * (front.naturalWidth / front.naturalHeight);
+    ctx.save();
+    ctx.globalAlpha = 0.94;
+    for (let fx = 0; fx < width; fx += fw) {
+      ctx.drawImage(front, fx, height - fh, fw, fh);
+    }
+    ctx.restore();
+  }
+
+  // 5. 右側官方綠藍垂直飾條
+  const stripeW = 10;
+  const segH = 120;
+  const colors = ['#1e7342', '#145ea8', '#41b48f'];
+  for (let sy = 0, idx = 0; sy < height; sy += segH, idx++) {
+    ctx.fillStyle = colors[idx % colors.length];
+    ctx.fillRect(width - stripeW, sy, stripeW, segH);
+  }
+}
+
+function drawMagicalSectionTitle(ctx, x, y, title, theme) {
+  const { typography } = theme;
+  ctx.save();
+  ctx.font = `800 18.5px ${typography.fontFamily}`;
+  const textW = ctx.measureText(title).width;
+  const titleBase = getThemeAsset('magical', 'titleBase');
+  const boxW = Math.max(textW + 96, 360);
+  const boxH = 38;
+  const boxY = y + 1;
+
+  if (titleBase && titleBase.naturalWidth > 0) {
+    ctx.drawImage(titleBase, x, boxY, boxW, boxH);
+  } else {
+    drawRoundedRectPath(ctx, x, boxY, boxW, boxH, 19);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#41b48f';
+    ctx.stroke();
+  }
+
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#17466d';
+  ctx.fillText(title, x + boxW / 2, boxY + boxH / 2 + 0.5);
+  ctx.restore();
+}
+
+function drawMagicalFooter(ctx, rect, b50, options, theme) {
+  const { x, y, w } = rect;
+  const { typography } = theme;
+  const h = 42;
+
+  ctx.save();
+  drawRoundedRectPath(ctx, x, y, w, h, 14);
+  ctx.fillStyle = '#1e7342';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#cfeb16';
+  ctx.stroke();
+
+  let leftTextX = x + 18;
+  const logo = getThemeAsset('magical', 'logo');
+  if (logo && logo.naturalWidth > 0) {
+    const lh = 26;
+    const lw = lh * (logo.naturalWidth / logo.naturalHeight);
+    ctx.drawImage(logo, leftTextX, y + (h - lh) / 2, lw, lh);
+    leftTextX += lw + 10;
+  }
+
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 13px ${typography.fontFamily}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(options.siteTitle || 'maimai DX B50', leftTextX, y + h / 2 + 0.5);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#cfeb16';
+  ctx.font = `700 12.5px ${typography.fontFamily}`;
+  ctx.fillText(`MAGiCAL Style · 產生時間：${formatExportTime(options.exportedAt)}`, x + w - 18, y + h / 2 + 0.5);
+  ctx.restore();
+}
+
+function drawPrismB50Background(ctx, width, height) {
+  const outerGrad = ctx.createLinearGradient(0, 0, width, height);
+  outerGrad.addColorStop(0, '#38bdf8');
+  outerGrad.addColorStop(0.38, '#818cf8');
+  outerGrad.addColorStop(0.68, '#c084fc');
+  outerGrad.addColorStop(1, '#22d3ee');
+  ctx.fillStyle = outerGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  const inset = 14;
+  const innerW = width - inset * 2;
+  const innerH = height - inset * 2;
+  ctx.save();
+  drawRoundedRectPath(ctx, inset, inset, innerW, innerH, 26);
+  ctx.clip();
+
+  const innerGrad = ctx.createRadialGradient(
+    width * 0.25,
+    height * 0.2,
+    40,
+    width * 0.5,
+    height * 0.5,
+    Math.max(width, height) * 0.8
+  );
+  innerGrad.addColorStop(0, '#e0f7ff');
+  innerGrad.addColorStop(0.4, '#c7e9ff');
+  innerGrad.addColorStop(0.75, '#dcd7ff');
+  innerGrad.addColorStop(1, '#a5d8ff');
+  ctx.fillStyle = innerGrad;
+  ctx.fillRect(inset, inset, innerW, innerH);
+
+  // 細緻稜鏡菱格紋
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+  ctx.lineWidth = 1;
+  const step = 56;
+  ctx.beginPath();
+  for (let d = -height; d < width + height; d += step) {
+    ctx.moveTo(d, 0);
+    ctx.lineTo(d + height, height);
+    ctx.moveTo(d, height);
+    ctx.lineTo(d + height, 0);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPrismSectionTitle(ctx, x, y, title, theme) {
+  const { typography } = theme;
+  ctx.save();
+  const label = `◇  ${title}  ◇`;
+  ctx.font = `800 18.5px ${typography.fontFamily}`;
+  const textW = ctx.measureText(label).width;
+  const pillW = textW + 32;
+  const pillH = 34;
+  const pillY = y + 3;
+
+  drawRoundedRectPath(ctx, x, pillY, pillW, pillH, 17);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#7dd3fc';
+  ctx.stroke();
+
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#162c5c';
+  ctx.fillText(label, x + 16, pillY + pillH / 2 + 0.5);
+  ctx.restore();
+}
+
+function drawPrismFooter(ctx, rect, b50, options, theme) {
+  const { x, y, w } = rect;
+  const { typography } = theme;
+  const h = 40;
+
+  ctx.save();
+  drawRoundedRectPath(ctx, x, y, w, h, 20);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#93c5fd';
+  ctx.stroke();
+
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#162c5c';
+  ctx.font = `700 13px ${typography.fontFamily}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(options.siteTitle || 'maimai DX B50', x + 20, y + h / 2 + 0.5);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#4b658f';
+  ctx.font = `600 12.5px ${typography.fontFamily}`;
+  ctx.fillText(`PRiSM Style · 產生時間：${formatExportTime(options.exportedAt)}`, x + w - 20, y + h / 2 + 0.5);
+  ctx.restore();
+}
+
+export const CIRCLE_B50_THEME = Object.freeze({
+  ...DEFAULT_WIREFRAME_THEME,
+  id: 'circle',
+  name: 'CiRCLE 官方星軌風格',
+  description: '搭配 CiRCLE 網站主題的粉紫藍星軌背景、雙圓弧標題與膠囊頁尾。',
+  palette: Object.freeze({
+    ...DEFAULT_WIREFRAME_THEME.palette,
+    canvasBg: '#ffbcd7',
+    emptyCardBg: 'rgba(255, 255, 255, 0.72)',
+    textPrimary: '#0b3871',
+    textSecondary: '#4a6388',
+    border: '#d7e2f4',
+    borderStrong: '#f93eac',
+  }),
+  hooks: Object.freeze({
+    drawBackground: drawCircleB50Background,
+    drawHeader: null,
+    drawSectionTitle: drawCircleSectionTitle,
+    drawCard: null,
+    drawFooter: drawCircleFooter,
+  }),
+});
+
+export const MAGICAL_B50_THEME = Object.freeze({
+  ...DEFAULT_WIREFRAME_THEME,
+  id: 'magical',
+  name: 'MAGiCAL 翡翠魔法風格',
+  description: '搭配 MAGiCAL 網站主題的魔法王國城堡湖景背景、翡翠星芒標題框與森林綠頁尾。',
+  palette: Object.freeze({
+    ...DEFAULT_WIREFRAME_THEME.palette,
+    canvasBg: '#3aadee',
+    emptyCardBg: 'rgba(255, 255, 255, 0.78)',
+    textPrimary: '#17466d',
+    textSecondary: '#3d6b7c',
+    border: '#9edec9',
+    borderStrong: '#1e7342',
+  }),
+  hooks: Object.freeze({
+    drawBackground: drawMagicalB50Background,
+    drawHeader: null,
+    drawSectionTitle: drawMagicalSectionTitle,
+    drawCard: null,
+    drawFooter: drawMagicalFooter,
+  }),
+});
+
+export const PRISM_B50_THEME = Object.freeze({
+  ...DEFAULT_WIREFRAME_THEME,
+  id: 'prism',
+  name: 'PRiSM 冰晶稜鏡風格',
+  description: '搭配 PRiSM 網站主題的冰晶水藍菱格背景與藍紫膠囊標題。',
+  palette: Object.freeze({
+    ...DEFAULT_WIREFRAME_THEME.palette,
+    canvasBg: '#c7e9ff',
+    emptyCardBg: 'rgba(255, 255, 255, 0.75)',
+    textPrimary: '#162c5c',
+    textSecondary: '#4b658f',
+    border: '#93c5fd',
+    borderStrong: '#0ea5e9',
+  }),
+  hooks: Object.freeze({
+    drawBackground: drawPrismB50Background,
+    drawHeader: null,
+    drawSectionTitle: drawPrismSectionTitle,
+    drawCard: null,
+    drawFooter: drawPrismFooter,
+  }),
+});
+
 /** @type {Map<string, object>} */
-const _themes = new Map([[DEFAULT_WIREFRAME_THEME.id, DEFAULT_WIREFRAME_THEME]]);
+const _themes = new Map([
+  [CIRCLE_B50_THEME.id, CIRCLE_B50_THEME],
+  [MAGICAL_B50_THEME.id, MAGICAL_B50_THEME],
+  [PRISM_B50_THEME.id, PRISM_B50_THEME],
+  [DEFAULT_WIREFRAME_THEME.id, DEFAULT_WIREFRAME_THEME],
+]);
 
 /**
  * 註冊新的 B50 圖片美術風格主題
@@ -1413,11 +1961,15 @@ export function renderB50ToCanvas(b50, options = {}) {
   };
 
   const drawGridSection = (title, items, slotCount) => {
-    ctx.textBaseline = 'top';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = palette.textPrimary;
-    ctx.font = `700 20px ${typography.fontFamily}`;
-    ctx.fillText(title, layout.padding, cursorY + 8);
+    if (typeof hooks.drawSectionTitle === 'function') {
+      hooks.drawSectionTitle(ctx, layout.padding, cursorY, title, theme, b50);
+    } else {
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = palette.textPrimary;
+      ctx.font = `700 20px ${typography.fontFamily}`;
+      ctx.fillText(title, layout.padding, cursorY + 8);
+    }
     cursorY += layout.sectionTitleHeight;
 
     for (let i = 0; i < slotCount; i++) {
@@ -1496,6 +2048,7 @@ export async function renderB50ToCanvasAsync(b50, options = {}) {
       onProgress: options.onProgress || null,
     }),
     preloadPlayerCollectionImages(options.player || null),
+    preloadB50ThemeImages(options.themeId || DEFAULT_WIREFRAME_THEME.id),
   ]);
   return renderB50ToCanvas(b50, {
     ...options,

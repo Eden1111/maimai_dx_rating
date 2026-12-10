@@ -1,0 +1,179 @@
+/*
+ * 世代視覺主題：maimai DX CiRCLE / CiRCLE PLUS（參考 https://maimai.sega.com/）
+ * - 外框虹彩粉紫藍漸層 + 圓角星軌粉彩內框 + 官方旋轉同心圓透視網格 + 四角絲帶
+ * - 漂浮白膠囊導覽列（附官方 CiRCLE Logo）＋深海軍藍 #0b3871 字體
+ * - 白色大圓角硬陰影卡片（頂部桃紅 #f93eac / 底部天藍 #6dbefe 雙飾條）
+ * - 標題左右官方雙圓弧軌道括號 + 街機紅立體按鈕 #e72139 / #a51426 + 右下角官方 maimai 圓環 TOP ▲
+ */
+
+html[data-theme="circle"] {
+  --th-font-sans: "M PLUS 1p", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+
+  /* 官網 CiRCLE 核心色票 */
+  --th-outer-bg: linear-gradient(
+    180deg,
+    #55e5fd 0%,
+    #bf9cff 12%,
+    #ff97ef 23%,
+    #fc9ccc 37%,
+    #ffbcd7 50%,
+    #fc9ccc 62%,
+    #ff97ef 74%,
+    #bf9cff 87%,
+    #55e5fd 100%
+  );
+  --th-inner-bg: radial-gradient(
+    circle at 50% 35%,
+    #ffbcd7 24%,
+    #fc9ccc 36%,
+    #ff97ef 56%,
+    #bf9cff 78%,
+    #55e5fd 98%
+  );
+
+  --th-pattern-image: url("../../assets/themes/circle/bg_pattern.png");
+  --th-pattern-repeat: no-repeat;
+  --th-pattern-size: contain;
+  --th-pattern-opacity: 0.62;
+  --th-pattern-blend: overlay;
+  --th-corner-opacity: 0.92;
+
+  --th-surface: #ffffff;
+  --th-surface-soft: #fff7fc;
+  --th-input-bg: #fafbff;
+  --th-table-head-bg: #f3f7ff;
+  --th-code-bg: #f5f2ff;
+
+  --th-ink: #0b3871;
+  --th-ink-muted: #4a6388;
+  --th-border-soft: #d7e2f4;
+
+  --th-accent-primary: #f93eac;
+  --th-accent-primary-lip: #b81d78;
+  --th-accent-secondary: #6dbefe;
+
+  --th-cap-top: #f93eac;
+  --th-cap-bottom: #6dbefe;
+
+  --th-cta-bg: #e72139;
+  --th-cta-lip: #a51426;
+  --th-sm-btn-lip: rgba(11, 56, 113, 0.2);
+
+  --th-tag-bg: #fff0f8;
+  --th-tag-text: #c2187d;
+  --th-tag-border: #f8a7d6;
+
+  --th-hover-tint: #fff1f9;
+  --th-focus-ring: rgba(249, 62, 172, 0.22);
+  --th-notice-bg: #f2f9ff;
+  --th-notice-border: #b8dcff;
+  --th-scrollbar-thumb: #e72139;
+  --th-footer-border: linear-gradient(90deg, #55e5fd, #bf9cff, #f93eac, #6dbefe);
+
+  --th-nav-shadow: 8px 8px 0 0 rgba(0, 0, 0, 0.16);
+  --th-box-shadow: 10px 10px 0 0 rgba(0, 0, 0, 0.17);
+  --th-card-shadow: 5px 5px 0 0 rgba(11, 56, 113, 0.1);
+}
+
+/* 官方 CiRCLE 四角漂浮絲帶裝飾 */
+html[data-theme="circle"] .th-bg-tl {
+  top: 0;
+  left: 0;
+  width: min(42vw, 420px);
+  height: min(14vw, 96px);
+  background-image: url("../../assets/themes/circle/top_left.png");
+  background-position: top left;
+}
+
+html[data-theme="circle"] .th-bg-tr {
+  top: 0;
+  right: 0;
+  width: min(26vw, 250px);
+  height: min(55vh, 460px);
+  background-image: url("../../assets/themes/circle/top_right_pc.png");
+  background-position: top right;
+}
+
+html[data-theme="circle"] .th-bg-bl {
+  bottom: 0;
+  left: 0;
+  width: min(18vw, 150px);
+  height: min(50vh, 400px);
+  background-image: url("../../assets/themes/circle/bottom_left_pc.png");
+  background-position: bottom left;
+}
+
+html[data-theme="circle"] .th-bg-br {
+  bottom: 0;
+  right: 0;
+  width: min(36vw, 340px);
+  height: min(12vw, 90px);
+  background-image: url("../../assets/themes/circle/bottom_right.png");
+  background-position: bottom right;
+}
+
+@media (max-width: 639px) {
+  html[data-theme="circle"] .th-bg-tr,
+  html[data-theme="circle"] .th-bg-bl {
+    opacity: 0.45;
+  }
+}
+
+/* 頂部導覽列左側官方 CiRCLE Logo 標誌（純 CSS，不更動 js/core/navbar.js） */
+html[data-theme="circle"] .wf-brand::before {
+  content: "";
+  display: inline-block;
+  width: 72px;
+  height: 32px;
+  flex-shrink: 0;
+  background: url("../../assets/themes/circle/logo.png") no-repeat center / contain;
+}
+
+/* 區塊標題左右官方 CiRCLE 粉紅＋天藍雙圓弧軌道括號 */
+html[data-theme="circle"] .wf-panel > h2::before,
+html[data-theme="circle"] .wf-page > .wf-section > h2::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 28px;
+  flex-shrink: 0;
+  background: url("../../assets/themes/circle/icon_header_left.png") no-repeat center / contain;
+}
+
+html[data-theme="circle"] .wf-panel > h2::after,
+html[data-theme="circle"] .wf-page > .wf-section > h2::after {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 28px;
+  flex-shrink: 0;
+  background: url("../../assets/themes/circle/icon_header_right.png") no-repeat center / contain;
+}
+
+/* 右下角官方 maimai 8 格圓環 TOP ▲ 按鈕 */
+html[data-theme="circle"] .th-top-btn {
+  width: 58px;
+  height: 82px;
+  padding: 0;
+  border-radius: 14px;
+  background: url("../../assets/themes/circle/top.png") no-repeat center / contain;
+  box-shadow: none;
+  filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.22));
+}
+
+html[data-theme="circle"] .th-top-btn .th-top-btn-fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 639px) {
+  html[data-theme="circle"] .th-top-btn {
+    width: 48px;
+    height: 68px;
+    right: 12px;
+    bottom: 12px;
+  }
+}

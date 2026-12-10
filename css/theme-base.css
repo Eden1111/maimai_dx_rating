@@ -1,0 +1,848 @@
+/*
+ * 多世代主題引擎共用結構樣式（Theme Base）
+ * - 所有色彩、漸層、圖騰素材與飾條皆透過 --th-* CSS 變數抽離，方便隨時切換或新增不同代 maimai DX 風格
+ * - 僅於非 wireframe 主題（html:where([data-theme]:not([data-theme="wireframe"]))）套用視覺重構
+ * - 完整相容 js/core/navbar.js、js/core/router.js、曲繪縮圖與雙段難度膠囊
+ */
+
+@keyframes thPatternSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* =========================================================
+ * 1. 全頁固定背景畫布層（.th-bg）
+ * ========================================================= */
+.th-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: none;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .th-bg {
+  display: block;
+  background: var(--th-outer-bg);
+}
+
+.th-bg-wrap {
+  position: absolute;
+  inset: var(--th-frame-inset-sm, 8px);
+  border-radius: var(--th-frame-radius-sm, 22px);
+  background: var(--th-inner-bg);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+@media (min-width: 768px) {
+  .th-bg-wrap {
+    inset: var(--th-frame-inset-lg, 18px);
+    border-radius: var(--th-frame-radius-lg, 36px);
+  }
+}
+
+.th-bg-pattern {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(150vmax, 1400px);
+  height: max(150vmax, 1400px);
+  background-image: var(--th-pattern-image, none);
+  background-repeat: var(--th-pattern-repeat, no-repeat);
+  background-position: center;
+  background-size: var(--th-pattern-size, contain);
+  opacity: var(--th-pattern-opacity, 0.55);
+  mix-blend-mode: var(--th-pattern-blend, overlay);
+  animation: thPatternSpin 420s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-bg-pattern {
+    animation: none;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.th-bg-corner {
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: var(--th-corner-opacity, 0.92);
+}
+
+/* =========================================================
+ * 2. 主題啟用時的全域基礎與骨架
+ * ========================================================= */
+html:where([data-theme]:not([data-theme="wireframe"])) body {
+  background: transparent;
+  color: var(--th-ink);
+  font-family: var(--th-font-sans, "M PLUS 1p", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-shell {
+  position: relative;
+  z-index: 1;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) h1,
+html:where([data-theme]:not([data-theme="wireframe"])) h2,
+html:where([data-theme]:not([data-theme="wireframe"])) h3 {
+  color: var(--th-ink);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-meta {
+  color: var(--th-ink-muted);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) code {
+  background-color: var(--th-code-bg);
+  color: var(--th-ink);
+  border: 1px solid var(--th-border-soft);
+  border-radius: 6px;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) :focus-visible {
+  outline: 3px solid var(--th-accent-primary);
+  outline-offset: 2px;
+}
+
+/* 自訂捲軸（呼應官網細節） */
+html:where([data-theme]:not([data-theme="wireframe"])) ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) ::-webkit-scrollbar-thumb {
+  background: var(--th-scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+}
+
+/* =========================================================
+ * 3. 浮動白色膠囊頂部導覽列（參考 maimai.sega.com）
+ * ========================================================= */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-header {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
+  width: min(calc(var(--wf-max-width) + 28px), calc(100% - 24px));
+  margin: 14px auto 0;
+  background-color: var(--th-surface);
+  border: none;
+  border-radius: 24px;
+  box-shadow: var(--th-nav-shadow);
+}
+
+@media (min-width: 960px) {
+  html:where([data-theme]:not([data-theme="wireframe"])) .wf-header {
+    top: 14px;
+    margin-top: 22px;
+    border-radius: 999px;
+  }
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-navbar-inner {
+  max-width: none;
+  padding: 0.45rem 1rem;
+  gap: 0.5rem 0.9rem;
+}
+
+@media (min-width: 768px) {
+  html:where([data-theme]:not([data-theme="wireframe"])) .wf-navbar-inner {
+    flex-wrap: wrap;
+    padding: 0.45rem 1.35rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  html:where([data-theme]:not([data-theme="wireframe"])) .wf-navbar-inner {
+    flex-wrap: nowrap;
+  }
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-brand {
+  color: var(--th-ink);
+  font-weight: 900;
+  font-size: 1.02rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  gap: 0.6rem;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-toggle {
+  background: var(--th-cta-bg);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.4rem 1.05rem;
+  min-height: 38px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 0 var(--th-cta-lip);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-toggle:hover {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 0 var(--th-cta-lip);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav {
+  border-top-color: var(--th-border-soft);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link {
+  position: relative;
+  color: var(--th-ink);
+  font-weight: 800;
+  font-size: 0.92rem;
+  border: none;
+  border-radius: 999px;
+  padding: 0.42rem 0.82rem;
+  min-height: 38px;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link:hover {
+  background-color: var(--th-hover-tint);
+  color: var(--th-accent-primary);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link.is-active {
+  background-color: var(--th-hover-tint);
+  color: var(--th-accent-primary);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 2px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--th-accent-primary);
+}
+
+/* =========================================================
+ * 4. 白色大圓角雙飾條主卡片（參考 .common--box）
+ * ========================================================= */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-main {
+  padding: 1.4rem 1rem 4.5rem;
+}
+
+@media (min-width: 768px) {
+  html:where([data-theme]:not([data-theme="wireframe"])) .wf-main {
+    padding: 1.9rem 1.5rem 5rem;
+  }
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-hero,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-page-header,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box {
+  position: relative;
+  background-color: var(--th-surface);
+  border: none;
+  border-radius: var(--th-box-radius-sm, 20px);
+  padding: 1.45rem 1.2rem;
+  box-shadow: var(--th-box-shadow);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  html:where([data-theme]:not([data-theme="wireframe"])) .wf-hero,
+  html:where([data-theme]:not([data-theme="wireframe"])) .wf-page-header,
+  html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel,
+  html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box {
+    border-radius: var(--th-box-radius-lg, 28px);
+    padding: 1.75rem 1.85rem;
+  }
+}
+
+/* 頂部與底部置中雙色膠囊飾條（CiRCLE：上桃紅 #f93eac / 下天藍 #6dbefe） */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-hero::before,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-page-header::before,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel::before,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(64%, 520px);
+  height: 7px;
+  border-radius: 0 0 8px 8px;
+  background: var(--th-cap-top);
+  pointer-events: none;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-hero::after,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-page-header::after,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel::after,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(64%, 520px);
+  height: 7px;
+  border-radius: 8px 8px 0 0;
+  background: var(--th-cap-bottom);
+  pointer-events: none;
+}
+
+/* 面板內子卡片與首頁卡片 */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-card {
+  background-color: var(--th-surface);
+  border: 2px solid var(--th-border-soft);
+  border-radius: 18px;
+  padding: 1.15rem 1.2rem;
+  box-shadow: var(--th-card-shadow);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-card:hover {
+  border-color: var(--th-accent-secondary);
+  transform: translateY(-2px);
+}
+
+/* 首頁功能卡片（在背景畫布上更立體） */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > .wf-grid > .wf-card {
+  border: none;
+  border-radius: 22px;
+  box-shadow: var(--th-box-shadow);
+  position: relative;
+  overflow: hidden;
+  padding-top: 1.45rem;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > .wf-grid > .wf-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 62%;
+  height: 6px;
+  border-radius: 0 0 6px 6px;
+  background: var(--th-cap-top);
+}
+
+/* 主區塊 H2 左右對稱軌道括號（參考官網 (( Latest Information ))） */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel > h2,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 900;
+  color: var(--th-ink);
+  align-self: flex-start;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > h2 {
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0.35rem 1.1rem;
+  border-radius: 999px;
+  box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.14);
+}
+
+/* =========================================================
+ * 5. 街機立體按壓膠囊按鈕（.wf-button）與標籤（.wf-tag）
+ * ========================================================= */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-tag {
+  background: var(--th-tag-bg);
+  color: var(--th-tag-text);
+  border: 1.5px solid var(--th-tag-border);
+  border-radius: 999px;
+  font-weight: 800;
+  padding: 0.18rem 0.68rem;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-link {
+  color: var(--th-accent-primary);
+  font-weight: 800;
+  text-decoration: none;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--th-hover-tint);
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-link:hover {
+  background: var(--th-accent-primary);
+  color: #ffffff;
+}
+
+/* 標準大按鈕：街機立體按壓紅膠囊 */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-button {
+  background: var(--th-cta-bg);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.48rem 1.25rem;
+  min-height: 40px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 0 var(--th-cta-lip);
+  transition: transform 110ms ease, box-shadow 110ms ease, filter 120ms ease;
+  margin-bottom: 4px;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-button:hover:not(:disabled) {
+  background: var(--th-cta-bg);
+  filter: brightness(1.04);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 0 var(--th-cta-lip);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-button:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: none;
+}
+
+/* 小型功能按鈕（表格、曲庫列、子頁籤）：清爽白底深藍字輕立體 */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm {
+  background: #ffffff;
+  color: var(--th-ink);
+  border: 2px solid var(--th-border-soft);
+  padding: 0.28rem 0.78rem;
+  min-height: 34px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 0 var(--th-sm-btn-lip);
+  margin-bottom: 2px;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm:hover:not(:disabled) {
+  background: var(--th-hover-tint);
+  border-color: var(--th-accent-primary);
+  color: var(--th-accent-primary);
+  filter: none;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--th-sm-btn-lip);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.is-active-tab,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm.is-active-tab {
+  background: var(--th-accent-primary);
+  border-color: var(--th-accent-primary);
+  color: #ffffff;
+  box-shadow: 0 3px 0 0 var(--th-accent-primary-lip);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.is-active-tab:hover:not(:disabled),
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm.is-active-tab:hover:not(:disabled) {
+  background: var(--th-accent-primary);
+  color: #ffffff;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-fav-btn.is-fav {
+  background: var(--th-hover-tint);
+  border-color: var(--th-accent-primary);
+  color: var(--th-accent-primary);
+}
+
+/* =========================================================
+ * 6. 表單、輸入框、提醒與回饋
+ * ========================================================= */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-inline-field > span {
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--th-ink);
+  font-weight: 700;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-inline-field > .wf-input {
+  width: auto;
+  max-width: 100%;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-field-label {
+  color: var(--th-ink);
+  font-weight: 700;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-input,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-textarea {
+  background-color: var(--th-input-bg);
+  color: var(--th-ink);
+  border: 2px solid var(--th-border-soft);
+  border-radius: 12px;
+  padding: 0.42rem 0.72rem;
+  text-overflow: ellipsis;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-input:focus,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-textarea:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: var(--th-accent-primary);
+  box-shadow: 0 0 0 3px var(--th-focus-ring);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-notice {
+  background: var(--th-notice-bg);
+  border: 1.5px solid var(--th-notice-border);
+  border-left: 5px solid var(--th-accent-secondary);
+  border-radius: 12px;
+  color: var(--th-ink);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-feedback:not(:empty) {
+  background: var(--th-hover-tint);
+  border: 1.5px solid var(--th-accent-primary);
+  border-left: 5px solid var(--th-accent-primary);
+  border-radius: 12px;
+  color: var(--th-ink);
+  font-weight: 700;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-placeholder-box {
+  background: var(--th-surface-soft);
+  border: 2px dashed var(--th-border-soft);
+  border-radius: 16px;
+}
+
+/* =========================================================
+ * 7. 曲庫折疊列、譜面列、表格與彈窗
+ * ========================================================= */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-item {
+  background-color: #ffffff;
+  border: 2px solid var(--th-border-soft);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 4px 4px 0 0 rgba(11, 56, 113, 0.1);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-item:hover,
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-item[open] {
+  border-color: var(--th-accent-primary);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-summary {
+  background-color: #ffffff;
+  padding: 0.72rem 1rem;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-item[open] > .wf-song-summary {
+  background-color: var(--th-surface-soft);
+  border-bottom: 1.5px solid var(--th-border-soft);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-sheet-row {
+  border-bottom-color: var(--th-border-soft);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-sheet-clickable {
+  border-radius: 10px;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-sheet-clickable:hover {
+  border-color: var(--th-accent-secondary);
+  background-color: var(--th-surface-soft);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-big-stat {
+  color: var(--th-ink);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-table-wrap {
+  border: 2px solid var(--th-border-soft);
+  border-radius: 14px;
+  background-color: #ffffff;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-table th {
+  background-color: var(--th-table-head-bg);
+  color: var(--th-ink);
+  font-weight: 800;
+  border-bottom: 2px solid var(--th-border-soft);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-table td {
+  border-bottom-color: var(--th-border-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-table tbody tr:hover {
+  background-color: var(--th-hover-tint);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-chart-title-btn {
+  color: var(--th-ink);
+  text-decoration-color: var(--th-accent-secondary);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-chart-title-btn:hover {
+  background-color: transparent;
+  color: var(--th-accent-primary);
+  text-decoration-color: var(--th-accent-primary);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-checkbox-pill {
+  border: 2px solid var(--th-border-soft);
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--th-ink);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-checkbox-pill:has(input:checked) {
+  border-color: var(--th-accent-primary);
+  background-color: var(--th-hover-tint);
+  color: var(--th-accent-primary);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-credit-session {
+  border: 2px solid var(--th-border-soft);
+  border-radius: 16px;
+  background-color: #ffffff;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-credit-header {
+  border-bottom-color: var(--th-border-soft);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-rec-chip {
+  border: 1.5px solid var(--th-border-soft);
+  border-radius: 12px;
+  background-color: var(--th-surface-soft);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-leaflet-map {
+  border: 2px solid var(--th-border-soft);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-map-locate-ctrl {
+  border: 2px solid var(--th-accent-primary);
+  border-radius: 999px;
+  color: var(--th-ink);
+  box-shadow: 0 3px 0 0 rgba(11, 56, 113, 0.2);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-dialog {
+  border: none;
+  border-radius: 24px;
+  box-shadow: 12px 12px 0 0 rgba(0, 0, 0, 0.22);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-dialog::backdrop {
+  background: rgba(11, 56, 113, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-dialog-header {
+  border-bottom: 2px solid var(--th-border-soft);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-detail-item {
+  border: 1.5px solid var(--th-border-soft);
+  border-radius: 12px;
+  background-color: var(--th-surface-soft);
+}
+
+/* =========================================================
+ * 8. 頁尾（對齊官網底部純白全寬色帶）
+ * ========================================================= */
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-footer {
+  background-color: #ffffff;
+  border-top: 4px solid transparent;
+  border-image: var(--th-footer-border) 1;
+  box-shadow: 0 -4px 16px rgba(11, 56, 113, 0.08);
+}
+
+html:where([data-theme]:not([data-theme="wireframe"])) .wf-footer-inner {
+  color: var(--th-ink);
+  font-weight: 600;
+}
+
+/* =========================================================
+ * 9. 左下角浮動「世代主題切換器」＋右下角「TOP ▲」按鈕
+ * ========================================================= */
+.th-switcher {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.th-switcher-trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--th-border-soft, #333333);
+  background: #ffffff;
+  color: var(--th-ink, #1a1a1a);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.18);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.th-switcher-trigger:hover {
+  transform: translateY(-1px);
+  box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.22);
+}
+
+.th-trigger-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
+}
+
+.th-trigger-caret {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.th-switcher-menu {
+  width: min(300px, calc(100vw - 28px));
+  background: #ffffff;
+  border: 2px solid var(--th-border-soft, #333333);
+  border-radius: 18px;
+  padding: 0.65rem;
+  box-shadow: 8px 8px 0 0 rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.th-switcher-header {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--th-ink, #1a1a1a);
+  padding: 0.2rem 0.45rem 0.35rem;
+  border-bottom: 1.5px solid var(--th-border-soft, #dddddd);
+}
+
+.th-switcher-option {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--th-ink, #1a1a1a);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.th-switcher-option:hover {
+  background: var(--th-hover-tint, #f5f5f5);
+}
+
+.th-switcher-option.is-selected {
+  background: var(--th-hover-tint, #f0f0f0);
+  border-color: var(--th-accent-primary, #1a1a1a);
+}
+
+.th-switcher-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, 11px);
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.th-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.th-switcher-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.th-switcher-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.th-switcher-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: var(--th-accent-primary, #333333);
+  color: #ffffff;
+}
+
+.th-switcher-sub {
+  font-size: 0.75rem;
+  color: var(--th-ink-muted, #555555);
+  line-height: 1.3;
+}
+
+/* 右下角 TOP ▲ 按鈕 */
+.th-top-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 60;
+  appearance: none;
+  border: none;
+  background: var(--th-cta-bg, #333333);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0.5rem 0.95rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 0 var(--th-cta-lip, #111111);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.th-top-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.th-top-btn:hover {
+  transform: translateY(-2px);
+}

@@ -23,8 +23,10 @@ import {
   downloadCanvasAsPng,
   getB50ImageThemes,
   preloadB50CoverImages,
+  preloadB50ThemeImages,
   preloadPlayerCollectionImages,
   renderB50ToCanvas,
+  resolveB50ThemeForSiteTheme,
 } from './b50ImageExporter.js';
 import { createChartTitleButton } from '../../js/core/sheetDetailViewer.js';
 import {
@@ -170,17 +172,23 @@ export const ratingModule = {
     calcForm.className = 'wf-section';
 
     // 曲庫快選搜尋
-    const pickerField = createEl('label', 'wf-field');
+    const pickerField = createEl('div', 'wf-field');
     pickerField.append(createEl('span', 'wf-field-label', '從曲庫選歌（選填，選取後可直接存入 B50）'));
     const pickerSearch = document.createElement('input');
     pickerSearch.type = 'search';
     pickerSearch.className = 'wf-input';
     pickerSearch.placeholder = '輸入曲名關鍵字篩選譜面...';
+    pickerSearch.setAttribute('aria-label', '輸入曲名關鍵字篩選譜面');
     pickerField.append(pickerSearch);
 
     const sheetSelect = document.createElement('select');
     sheetSelect.className = 'wf-input';
+    sheetSelect.setAttribute('aria-label', '選擇曲庫譜面');
     pickerField.append(sheetSelect);
+
+    // 譜面定數與達成率上方的模式提示列
+    const calcModeLine = createEl('p', 'wf-field-label', '純手動輸入定數（不綁定譜面）');
+    calcModeLine.style.marginBottom = '0';
 
     // 定數與達成率
     const numRow = createEl('div', 'wf-two-col');
@@ -229,7 +237,7 @@ export const ratingModule = {
     clearSelectBtn.type = 'button';
     calcActions.append(saveSingleBtn, clearSelectBtn);
 
-    calcForm.append(pickerField, numRow, fcField, calcActions);
+    calcForm.append(pickerField, calcModeLine, numRow, fcField, calcActions);
 
     // 右欄：即時試算結果
     const calcResultBox = createEl('div', 'wf-placeholder-box wf-calc-result');
@@ -468,7 +476,7 @@ export const ratingModule = {
       nameField.append(playerNameInput);
 
       const themeField = createEl('label', 'wf-field');
-      themeField.append(createEl('span', 'wf-field-label', '圖片美術風格（階段三可擴充）'));
+      themeField.append(createEl('span', 'wf-field-label', '圖片背景與美術風格（預設跟隨目前網站主題）'));
       const themeSelect = document.createElement('select');
       themeSelect.className = 'wf-input';
       getB50ImageThemes().forEach((t) => {
@@ -477,6 +485,11 @@ export const ratingModule = {
         opt.textContent = t.name;
         themeSelect.append(opt);
       });
+      const currentSiteTheme = document.documentElement?.dataset?.theme || 'circle';
+      const syncedThemeId = resolveB50ThemeForSiteTheme(currentSiteTheme);
+      if ([...themeSelect.options].some((o) => o.value === syncedThemeId)) {
+        themeSelect.value = syncedThemeId;
+      }
       themeField.append(themeSelect);
 
       controlsGrid.append(nameField, themeField);
@@ -511,6 +524,10 @@ export const ratingModule = {
         });
       };
 
+      const themeAssetsPromise = preloadB50ThemeImages(themeSelect.value).then(() => {
+        if (!dialogClosed) redrawPreview();
+      });
+
       const playerAssetsPromise = preloadPlayerCollectionImages(playerProfile).then((assets) => {
         loadedPlayerAssets = assets;
         if (!dialogClosed) redrawPreview();
@@ -518,6 +535,7 @@ export const ratingModule = {
       });
 
       const coverLoadPromise = Promise.all([
+        themeAssetsPromise,
         playerAssetsPromise,
         preloadB50CoverImages(latestB50, {
           dataset,
@@ -529,22 +547,35 @@ export const ratingModule = {
             }
           },
         }),
-      ]).then(([, map]) => {
+      ]).then(([, , map]) => {
         loadedCoverMap = map;
         if (!dialogClosed) {
           redrawPreview();
           dlgHint.textContent =
             map.size > 0
-              ? `曲繪封面與玩家收藏載入完成（共 ${map.size} 張曲繪），可直接下載高解析度 PNG。`
+              ? `曲繪封面與主題背景載入完成（共 ${map.size} 張曲繪），可直接下載高解析度 PNG。`
               : '預覽就緒（離線或無曲繪時將自動使用難度漸層背景），可直接下載 PNG。';
         }
         return map;
       });
 
+      const onSiteThemeChanged = (ev) => {
+        if (dialogClosed) return;
+        const nextId = resolveB50ThemeForSiteTheme(ev?.detail?.theme?.id || document.documentElement?.dataset?.theme);
+        if ([...themeSelect.options].some((o) => o.value === nextId)) {
+          themeSelect.value = nextId;
+          preloadB50ThemeImages(nextId).then(() => {
+            if (!dialogClosed) redrawPreview();
+          });
+        }
+      };
+      window.addEventListener('dx-theme:changed', onSiteThemeChanged);
+
       exportDialog.addEventListener(
         'close',
         () => {
           dialogClosed = true;
+          window.removeEventListener('dx-theme:changed', onSiteThemeChanged);
         },
         { once: true }
       );
@@ -553,13 +584,18 @@ export const ratingModule = {
         scoresStore.setPlayerName(playerNameInput.value);
         redrawPreview();
       });
-      themeSelect.addEventListener('change', redrawPreview);
+      themeSelect.addEventListener('change', () => {
+        redrawPreview();
+        preloadB50ThemeImages(themeSelect.value).then(() => {
+          if (!dialogClosed) redrawPreview();
+        });
+      });
 
       downloadPngBtn.addEventListener('click', async () => {
         downloadPngBtn.disabled = true;
         try {
-          dlgHint.textContent = '確認曲繪並輸出 PNG 中...';
-          await coverLoadPromise;
+          dlgHint.textContent = '確認曲繪與主題背景並輸出 PNG 中...';
+          await Promise.all([coverLoadPromise, preloadB50ThemeImages(themeSelect.value)]);
           redrawPreview();
           const d = new Date();
           const pad = (n) => String(n).padStart(2, '0');
@@ -687,18 +723,40 @@ export const ratingModule = {
       });
     }
 
-    function refreshSheetPicker() {
+    function syncCalcModeLine() {
+      if (!selectedSheet) {
+        calcModeLine.textContent = '純手動輸入定數（不綁定譜面）';
+        return;
+      }
+      const settings = settingsStore.getAll();
+      const typeLabel = selectedSheet.type.toUpperCase();
+      const diffLabel = DIFF_LABELS[selectedSheet.difficulty] || selectedSheet.difficulty.toUpperCase();
+      const sheetConst = getSheetConstantForRegion(selectedSheet, settings.region);
+      calcModeLine.textContent = `已綁定譜面：${selectedSheet.songTitle} [${typeLabel} ${diffLabel} ${sheetConst.toFixed(1)}]`;
+    }
+
+    function applySelectedSheetInputs(sheet) {
+      if (!sheet) return;
+      constInput.value = getSheetConstantForRegion(sheet, settingsStore.getAll().region).toFixed(1);
+      const existing = scoresStore.getByKey(sheet.key);
+      if (existing) {
+        accInput.value = existing.achievement.toFixed(4);
+        fcSelect.value = existing.fcStatus;
+      }
+    }
+
+    function refreshSheetPicker({ autoSelectFirst = false } = {}) {
       const prevKey = selectedSheet?.key || '';
       sheetSelect.innerHTML = '';
 
-      const manualOpt = document.createElement('option');
-      manualOpt.value = '';
-      manualOpt.textContent = '-- 純手動輸入定數（不綁定曲庫譜面）--';
-      sheetSelect.append(manualOpt);
-
       if (!dataset) {
+        const loadingOpt = document.createElement('option');
+        loadingOpt.value = '';
+        loadingOpt.textContent = '-- 曲庫載入中... --';
+        sheetSelect.append(loadingOpt);
         selectedSheet = null;
         saveSingleBtn.disabled = true;
+        syncCalcModeLine();
         return;
       }
 
@@ -725,6 +783,26 @@ export const ratingModule = {
       });
 
       const cappedMatches = matches.slice(0, 150);
+
+      if (cappedMatches.length === 0) {
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = '-- 找不到符合的歌曲／譜面 --';
+        sheetSelect.append(emptyOpt);
+        selectedSheet = null;
+        saveSingleBtn.disabled = true;
+        syncCalcModeLine();
+        return;
+      }
+
+      // 未輸入關鍵字時在最上方保留「請選擇歌曲／譜面」提示項；輸入關鍵字後直接顯示符合歌名
+      if (!normKw) {
+        const placeholderOpt = document.createElement('option');
+        placeholderOpt.value = '';
+        placeholderOpt.textContent = `-- 請選擇歌曲／譜面（共 ${matches.length} 張）--`;
+        sheetSelect.append(placeholderOpt);
+      }
+
       cappedMatches.forEach((sheet) => {
         const opt = document.createElement('option');
         opt.value = sheet.key;
@@ -739,11 +817,17 @@ export const ratingModule = {
       if (prevKey && cappedMatches.some((s) => s.key === prevKey)) {
         sheetSelect.value = prevKey;
         selectedSheet = dataset.sheetByKey.get(prevKey) || null;
+      } else if (normKw && autoSelectFirst) {
+        const firstSheet = cappedMatches[0];
+        sheetSelect.value = firstSheet.key;
+        selectedSheet = firstSheet;
+        applySelectedSheetInputs(firstSheet);
       } else {
         sheetSelect.value = '';
         selectedSheet = null;
       }
       saveSingleBtn.disabled = !selectedSheet;
+      syncCalcModeLine();
     }
 
     function renderSingleCalcPreview() {
@@ -929,6 +1013,7 @@ export const ratingModule = {
             sheetSelect.value = item.key;
             selectedSheet = dataset.sheetByKey.get(item.key);
             saveSingleBtn.disabled = false;
+            syncCalcModeLine();
           }
           constInput.value = item.constant.toFixed(1);
           accInput.value = item.achievement.toFixed(4);
@@ -1181,7 +1266,7 @@ export const ratingModule = {
     });
 
     pickerSearch.addEventListener('input', () => {
-      refreshSheetPicker();
+      refreshSheetPicker({ autoSelectFirst: true });
       renderSingleCalcPreview();
     });
 
@@ -1190,21 +1275,16 @@ export const ratingModule = {
       selectedSheet = key && dataset ? dataset.sheetByKey.get(key) || null : null;
       saveSingleBtn.disabled = !selectedSheet;
       if (selectedSheet) {
-        constInput.value = getSheetConstantForRegion(selectedSheet, settingsStore.getAll().region).toFixed(1);
-        const existing = scoresStore.getByKey(selectedSheet.key);
-        if (existing) {
-          accInput.value = existing.achievement.toFixed(4);
-          fcSelect.value = existing.fcStatus;
-        }
+        applySelectedSheetInputs(selectedSheet);
       }
+      syncCalcModeLine();
       renderSingleCalcPreview();
     });
 
     clearSelectBtn.addEventListener('click', () => {
       pickerSearch.value = '';
-      sheetSelect.value = '';
       selectedSheet = null;
-      saveSingleBtn.disabled = true;
+      refreshSheetPicker();
       renderSingleCalcPreview();
     });
 

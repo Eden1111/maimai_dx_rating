@@ -1,0 +1,293 @@
+/*
+ * 世代視覺主題：maimai DX MAGiCAL（參考日本官網 https://maimai.sega.jp/）
+ * - 碧藍魔法王國天空＋官方城堡彩虹湖景＋飄浮雲朵與音符
+ * - 翡翠水藍多層光環白卡（#45e7e9 / #41b48f / #1e7342 + 內發光 #6dbefe）
+ * - 官方翡翠星芒六角標題框（title_base.png）＋ MAGiCAL 金綠 Logo（logo.png）
+ * - 桃紅魔法發光膠囊按鈕（#f3497f + #41b48f 光暈）＋ 森林綠頁尾（#1e7342 / #cfeb16）＋ 官方彩虹披風でらっくま「上へもどる」
+ */
+
+html[data-theme="magical"] {
+  --th-font-sans: "M PLUS Rounded 1c", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+
+  /* 日本官網 MAGiCAL 核心色票 */
+  --th-outer-bg: linear-gradient(
+    180deg,
+    #2ba2e6 0%,
+    #4ec4f7 42%,
+    #7be2ff 78%,
+    #41b48f 100%
+  );
+  --th-inner-bg: linear-gradient(
+    180deg,
+    #3aadee 0%,
+    #63ccf8 38%,
+    #9ceeff 68%,
+    #39c8d8 100%
+  );
+
+  --th-frame-inset-sm: 0px;
+  --th-frame-inset-lg: 0px;
+  --th-frame-radius-sm: 0px;
+  --th-frame-radius-lg: 0px;
+
+  --th-pattern-image: url("../../assets/themes/magical/sp_bg_02.png");
+  --th-pattern-repeat: no-repeat;
+  --th-pattern-size: cover;
+  --th-pattern-opacity: 0.96;
+  --th-pattern-blend: normal;
+  --th-corner-opacity: 0.9;
+
+  --th-surface: #ffffff;
+  --th-surface-soft: #f1fbf8;
+  --th-input-bg: #f6fdfb;
+  --th-table-head-bg: #e7f8f3;
+  --th-code-bg: #e9f7f2;
+
+  --th-ink: #17466d;
+  --th-ink-muted: #3d6b7c;
+  --th-border-soft: #9edec9;
+
+  --th-accent-primary: #41b48f;
+  --th-accent-primary-lip: #1e7342;
+  --th-accent-secondary: #45e7e9;
+
+  --th-cap-top: linear-gradient(90deg, #45e7e9, #41b48f);
+  --th-cap-bottom: linear-gradient(90deg, #41b48f, #1e7342);
+
+  --th-cta-bg: #f3497f;
+  --th-cta-lip: #b82152;
+  --th-sm-btn-lip: rgba(30, 115, 66, 0.26);
+
+  --th-tag-bg: #e6faf3;
+  --th-tag-text: #16653b;
+  --th-tag-border: #6bd2b0;
+
+  --th-hover-tint: #ebf9f5;
+  --th-focus-ring: rgba(65, 180, 143, 0.28);
+  --th-notice-bg: #eefbff;
+  --th-notice-border: #8ad8f8;
+  --th-scrollbar-thumb: #41b48f;
+  --th-footer-border: linear-gradient(90deg, #cfeb16, #45e7e9, #41b48f, #cfeb16);
+
+  --th-nav-shadow: 0 0 0 2px #ffffff, 0 0 0 6px #1e7342, 0 0 0 8px #ffffff, 0 8px 20px rgba(17, 33, 104, 0.28);
+  --th-box-shadow: 0 0 0 2px #ffffff, 0 0 0 6px #1e7342, 0 0 0 8px #ffffff, 0 10px 22px rgba(17, 33, 104, 0.24);
+  --th-card-shadow: 0 4px 12px rgba(23, 70, 109, 0.12);
+}
+
+/* 魔法城堡彩虹湖景定位（不旋轉，固定平鋪於中下半部） */
+html[data-theme="magical"] .th-bg-pattern {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: min(76vh, 680px);
+  transform: none;
+  animation: none;
+  background-position: center bottom;
+  background-size: cover;
+}
+
+/* 右側官方綠藍雙色邊飾條 */
+html[data-theme="magical"] .th-bg::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  background: repeating-linear-gradient(
+    180deg,
+    #1e7342 0 90px,
+    #145ea8 90px 180px,
+    #41b48f 180px 240px
+  );
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  html[data-theme="magical"] .th-bg::after {
+    width: 6px;
+  }
+}
+
+/* 左上與右上飄浮雲朵＋魔法音符 */
+html[data-theme="magical"] .th-bg-tl {
+  top: -10px;
+  left: -20px;
+  width: min(38vw, 340px);
+  height: min(30vw, 240px);
+  background-image: url("../../assets/themes/magical/cloud_01.png");
+  background-position: top left;
+  opacity: 0.72;
+}
+
+html[data-theme="magical"] .th-bg-tr {
+  top: 70px;
+  right: 18px;
+  width: min(16vw, 150px);
+  height: min(16vw, 140px);
+  background-image: url("../../assets/themes/magical/note_01.png");
+  background-position: top right;
+  opacity: 0.85;
+}
+
+html[data-theme="magical"] .th-bg-bl {
+  top: 150px;
+  left: 16px;
+  width: min(12vw, 96px);
+  height: min(16vw, 128px);
+  background-image: url("../../assets/themes/magical/note_02.png");
+  background-position: top left;
+  opacity: 0.8;
+}
+
+html[data-theme="magical"] .th-bg-br {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 76px;
+  background-image: url("../../assets/themes/magical/front.png");
+  background-repeat: repeat-x;
+  background-position: center bottom;
+  background-size: auto 100%;
+  opacity: 0.92;
+}
+
+@media (max-width: 639px) {
+  html[data-theme="magical"] .th-bg-tr,
+  html[data-theme="magical"] .th-bg-bl {
+    opacity: 0.4;
+  }
+}
+
+/* 導覽列：官方 MAGiCAL 金綠 Logo 與水藍翡翠雙環外框 */
+html[data-theme="magical"] .wf-header {
+  border: 4px solid #41b48f;
+  margin-top: 18px;
+}
+
+html[data-theme="magical"] .wf-brand::before {
+  content: "";
+  display: inline-block;
+  width: 68px;
+  height: 40px;
+  flex-shrink: 0;
+  background: url("../../assets/themes/magical/logo.png") no-repeat center / contain;
+  filter: drop-shadow(0 1px 2px rgba(23, 70, 109, 0.25));
+}
+
+html[data-theme="magical"] .wf-nav-link.is-active,
+html[data-theme="magical"] .wf-nav-link.is-active:hover {
+  background: linear-gradient(180deg, #45e7e9 0%, #41b48f 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(23, 70, 109, 0.65);
+  box-shadow: 0 2px 0 0 #1e7342;
+}
+
+html[data-theme="magical"] .wf-nav-link.is-active::after {
+  display: none;
+}
+
+/* 經典 MAGiCAL .CommonBox 翡翠多層光環白卡 */
+html[data-theme="magical"] .wf-hero,
+html[data-theme="magical"] .wf-page-header,
+html[data-theme="magical"] .wf-panel,
+html[data-theme="magical"] .wf-status-box {
+  border: 4px solid #41b48f;
+  box-shadow:
+    inset 0 0 12px -2px #6dbefe,
+    0 0 0 2px #ffffff,
+    0 0 0 6px #1e7342,
+    0 0 0 8px #ffffff,
+    0 10px 22px rgba(17, 33, 104, 0.26);
+}
+
+html[data-theme="magical"] .wf-page > .wf-section > .wf-grid > .wf-card {
+  border: 3px solid #41b48f;
+  box-shadow:
+    inset 0 0 10px -2px #6dbefe,
+    0 0 0 2px #ffffff,
+    0 0 0 5px #1e7342,
+    0 8px 18px rgba(17, 33, 104, 0.2);
+}
+
+/* 主區塊 H2：官方翡翠星芒六角標題框（title_base.png） */
+html[data-theme="magical"] .wf-panel > h2,
+html[data-theme="magical"] .wf-page > .wf-section > h2 {
+  background: url("../../assets/themes/magical/title_base.png") no-repeat center / 100% 100%;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0.45rem 2.3rem;
+  min-height: 44px;
+  color: #17466d;
+  font-weight: 800;
+  filter: drop-shadow(0 2px 4px rgba(23, 70, 109, 0.16));
+}
+
+@media (max-width: 639px) {
+  html[data-theme="magical"] .wf-panel > h2,
+  html[data-theme="magical"] .wf-page > .wf-section > h2 {
+    padding: 0.4rem 1.75rem;
+    font-size: 1.04rem;
+  }
+}
+
+/* MAGiCAL 桃紅發光按鈕（hover 加上官網招牌白＋翡翠光暈） */
+html[data-theme="magical"] .wf-button:hover:not(:disabled) {
+  filter: brightness(1.06) drop-shadow(0 0 5px #ffffff) drop-shadow(0 0 7px #41b48f);
+}
+
+html[data-theme="magical"] .wf-button.wf-button-sm:hover:not(:disabled) {
+  filter: drop-shadow(0 0 4px rgba(65, 180, 143, 0.55));
+}
+
+/* 森林綠頁尾（#1e7342 + 萊姆黃 #cfeb16 頂線，對齊 maimai.sega.jp） */
+html[data-theme="magical"] .wf-footer {
+  background-color: #1e7342;
+  border-top: 4px solid #cfeb16;
+  border-image: none;
+  box-shadow: 0 -6px 14px rgba(30, 115, 66, 0.42);
+}
+
+html[data-theme="magical"] .wf-footer-inner {
+  color: #ffffff;
+}
+
+html[data-theme="magical"] .wf-footer-inner a {
+  color: #cfeb16;
+}
+
+/* 右下角官方彩虹披風皇冠でらっくま「上へもどる」按鈕 */
+html[data-theme="magical"] .th-top-btn {
+  width: 82px;
+  height: 78px;
+  padding: 0;
+  border-radius: 14px;
+  background: url("../../assets/themes/magical/pageup.png") no-repeat center / contain;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 6px rgba(17, 33, 104, 0.35));
+}
+
+html[data-theme="magical"] .th-top-btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.06) drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 9px #41b48f);
+}
+
+html[data-theme="magical"] .th-top-btn .th-top-btn-fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 639px) {
+  html[data-theme="magical"] .th-top-btn {
+    width: 66px;
+    height: 62px;
+    right: 10px;
+    bottom: 12px;
+  }
+}

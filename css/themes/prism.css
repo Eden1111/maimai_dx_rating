@@ -1,0 +1,99 @@
+/*
+ * 世代視覺主題：maimai DX PRiSM（多世代切換架構示範主題）
+ * - 冰晶水藍／稜鏡淡紫漸層＋細緻幾何菱格背景＋純白藍紫雙飾條卡片
+ */
+
+html[data-theme="prism"] {
+  --th-font-sans: "M PLUS 1p", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+
+  --th-outer-bg: linear-gradient(
+    135deg,
+    #38bdf8 0%,
+    #818cf8 38%,
+    #c084fc 68%,
+    #22d3ee 100%
+  );
+  --th-inner-bg: radial-gradient(
+    circle at 25% 20%,
+    #e0f7ff 0%,
+    #c7e9ff 38%,
+    #dcd7ff 72%,
+    #a5d8ff 100%
+  );
+
+  --th-pattern-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.32) 0 1px, transparent 1px 42px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.32) 0 1px, transparent 1px 42px);
+  --th-pattern-repeat: repeat;
+  --th-pattern-size: 60px 60px;
+  --th-pattern-opacity: 0.7;
+  --th-pattern-blend: normal;
+  --th-corner-opacity: 0;
+
+  --th-surface: #ffffff;
+  --th-surface-soft: #f2f9ff;
+  --th-input-bg: #f7fbff;
+  --th-table-head-bg: #edf5ff;
+  --th-code-bg: #eef2ff;
+
+  --th-ink: #162c5c;
+  --th-ink-muted: #4b658f;
+  --th-border-soft: #cbe0f8;
+
+  --th-accent-primary: #0ea5e9;
+  --th-accent-primary-lip: #0369a1;
+  --th-accent-secondary: #8b5cf6;
+
+  --th-cap-top: linear-gradient(90deg, #38bdf8, #818cf8);
+  --th-cap-bottom: linear-gradient(90deg, #818cf8, #22d3ee);
+
+  --th-cta-bg: #2563eb;
+  --th-cta-lip: #1d4ed8;
+  --th-sm-btn-lip: rgba(22, 44, 92, 0.18);
+
+  --th-tag-bg: #e0f2fe;
+  --th-tag-text: #0369a1;
+  --th-tag-border: #7dd3fc;
+
+  --th-hover-tint: #eff8ff;
+  --th-focus-ring: rgba(14, 165, 233, 0.24);
+  --th-notice-bg: #eef6ff;
+  --th-notice-border: #93c5fd;
+  --th-scrollbar-thumb: #0ea5e9;
+  --th-footer-border: linear-gradient(90deg, #22d3ee, #38bdf8, #818cf8, #c084fc);
+
+  --th-nav-shadow: 0 8px 24px rgba(22, 44, 92, 0.14);
+  --th-box-shadow: 0 10px 28px rgba(22, 44, 92, 0.12);
+  --th-card-shadow: 0 4px 12px rgba(22, 44, 92, 0.08);
+}
+
+html[data-theme="prism"] .th-bg-pattern {
+  animation: none;
+  transform: translate(-50%, -50%);
+}
+
+html[data-theme="prism"] .wf-brand::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  border-radius: 5px;
+  background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.4);
+}
+
+html[data-theme="prism"] .wf-panel > h2::before,
+html[data-theme="prism"] .wf-page > .wf-section > h2::before {
+  content: "◇";
+  color: #0ea5e9;
+  font-size: 0.95em;
+}
+
+html[data-theme="prism"] .wf-panel > h2::after,
+html[data-theme="prism"] .wf-page > .wf-section > h2::after {
+  content: "◇";
+  color: #8b5cf6;
+  font-size: 0.95em;
+}

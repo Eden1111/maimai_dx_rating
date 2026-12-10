@@ -5,7 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- [TODO: 自訂修改處] 初始 HTML 標題（載入後亦會由 js/config/siteConfig.js 動態同步） -->
   <title>[佔位] 專案名稱 - 靜態工具箱</title>
+  <script>
+    (function () {
+      try {
+        var t = window.localStorage.getItem('dx_tool_theme_v1') || 'circle';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'circle';
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800;900&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap">
   <link rel="stylesheet" href="./css/wireframe.css">
+  <link rel="stylesheet" href="./css/theme-base.css">
+  <link rel="stylesheet" href="./css/themes/circle.css">
+  <link rel="stylesheet" href="./css/themes/magical.css">
+  <link rel="stylesheet" href="./css/themes/prism.css">
+  <link rel="stylesheet" href="./css/themes/wireframe.css">
 </head>
 <body>
   <a class="wf-skip-link" href="#app-main">跳至主要內容</a>
@@ -31,6 +49,7 @@
     </div>
   </noscript>
 
+  <script type="module" src="./js/theme/themeManager.js"></script>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
