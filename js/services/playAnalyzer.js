@@ -27,6 +27,16 @@ function resolveSheet(dataset, key, songId, type, difficulty) {
   return dataset.sheetByKey?.get(k) || dataset.sheetByTitleLookup?.get(k) || null;
 }
 
+function findBestRecord(recordsByKey, play, sheet) {
+  if (!recordsByKey || recordsByKey.size === 0) return null;
+  return (
+    recordsByKey.get(play.key) ||
+    (sheet ? recordsByKey.get(sheet.key) : null) ||
+    (sheet ? recordsByKey.get(makeSheetKey(sheet.songTitle, sheet.type, sheet.difficulty)) : null) ||
+    null
+  );
+}
+
 /**
  * 1. 將最近 50 首遊玩紀錄依一次投幣的 3 或 4 首歌曲自動分隔為一局（Credit Session）
  */
@@ -39,10 +49,7 @@ export function groupRecentPlaysIntoCredits(
 
   const enriched = list.map((play, idx) => {
     const sheet = resolveSheet(dataset, play.key, play.songId, play.type, play.difficulty);
-    const bestRec =
-      recordsByKey.get(play.key) ||
-      (sheet ? recordsByKey.get(sheet.key) : null) ||
-      null;
+    const bestRec = findBestRecord(recordsByKey, play, sheet);
     const bestAcc = bestRec ? bestRec.achievement : null;
     const deltaFromBest =
       bestAcc !== null ? Math.round((play.achievement - bestAcc) * 10000) / 10000 : null;
@@ -135,7 +142,7 @@ export function analyzeFrequentlyPlayed(
     const sheet = resolveSheet(dataset, play.key, play.songId, play.type, play.difficulty);
     const key = sheet?.key || play.key;
     if (!groups.has(key)) {
-      const bestRec = recordsByKey.get(key) || recordsByKey.get(play.key) || null;
+      const bestRec = findBestRecord(recordsByKey, play, sheet);
       groups.set(key, {
         key,
         songId: sheet?.songId || play.songId,
@@ -193,7 +200,7 @@ export function analyzeStuckCharts(
     if (play.type === 'utage') return;
     const sheet = resolveSheet(dataset, play.key, play.songId, play.type, play.difficulty);
     const key = sheet?.key || play.key;
-    const bestRec = recordsByKey.get(key) || recordsByKey.get(play.key) || null;
+    const bestRec = findBestRecord(recordsByKey, play, sheet);
     if (!groups.has(key)) {
       groups.set(key, {
         key,

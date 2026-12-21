@@ -320,7 +320,7 @@
             trackNo,
             playedAt,
             isNewRecord: Boolean(
-              box.querySelector('img.playlog_achievement_newrecord,.playlog_achievement_newrecord,img[src*="newrecord"]')
+              box.querySelector('img.playlog_achievement_newrecord,img[src*="newrecord"]')
             ),
           });
         });

@@ -241,7 +241,7 @@ export const DESKTOP_CONSOLE_SCRIPT = `(async () => {
         const imgs = [...box.querySelectorAll('img')].map((img) => img.getAttribute('src') || '');
         const fcStatus = parseFcFromImgs(imgs);
         const isNewRecord = Boolean(
-          box.querySelector('img.playlog_achievement_newrecord, .playlog_achievement_newrecord, img[src*="newrecord"]')
+          box.querySelector('img.playlog_achievement_newrecord, img[src*="newrecord"]')
         );
 
         recentPlays.push({ songId, type, difficulty, achievement, fcStatus, trackNo, playedAt, isNewRecord });

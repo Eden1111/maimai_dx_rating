@@ -247,13 +247,16 @@ export const slot2Module = {
           tdTitle.append(createSongTitleWithJacket(t, dataset));
 
           let compareText = '-';
-          if (t.isNewRecord) {
+          if (t.deltaFromBest !== null) {
+            if (t.deltaFromBest < 0) {
+              compareText = `${t.deltaFromBest.toFixed(4)}%（最佳 ${t.bestAchievement.toFixed(4)}%）`;
+            } else if (t.deltaFromBest > 0) {
+              compareText = `+${t.deltaFromBest.toFixed(4)}%（新最佳）`;
+            } else {
+              compareText = t.isNewRecord ? 'NEW RECORD（目前最佳）' : '平最佳紀錄';
+            }
+          } else if (t.isNewRecord) {
             compareText = 'NEW RECORD';
-          } else if (t.deltaFromBest !== null) {
-            compareText =
-              t.deltaFromBest >= 0
-                ? '平最佳紀錄'
-                : `${t.deltaFromBest.toFixed(4)}%（最佳 ${t.bestAchievement.toFixed(4)}%）`;
           }
 
           tr.append(
