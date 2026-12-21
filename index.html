@@ -4,12 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- [TODO: 自訂修改處] 初始 HTML 標題（載入後亦會由 js/config/siteConfig.js 動態同步） -->
-  <title>[佔位] 專案名稱 - 靜態工具箱</title>
+  <title>maimai資料庫</title>
   <script>
     (function () {
       try {
-        var t = window.localStorage.getItem('dx_tool_theme_v1') || 'circle';
-        document.documentElement.dataset.theme = t;
+        var manual = window.localStorage.getItem('dx_tool_theme_override_v1');
+        if (manual === 'circle' || manual === 'magical') {
+          document.documentElement.dataset.theme = manual;
+          return;
+        }
+        var raw = window.localStorage.getItem('dx_tool_settings_v1');
+        var region = raw ? (JSON.parse(raw) || {}).region : 'intl';
+        document.documentElement.dataset.theme = region === 'jp' ? 'magical' : 'circle';
       } catch (e) {
         document.documentElement.dataset.theme = 'circle';
       }
@@ -22,8 +28,6 @@
   <link rel="stylesheet" href="./css/theme-base.css">
   <link rel="stylesheet" href="./css/themes/circle.css">
   <link rel="stylesheet" href="./css/themes/magical.css">
-  <link rel="stylesheet" href="./css/themes/prism.css">
-  <link rel="stylesheet" href="./css/themes/wireframe.css">
 </head>
 <body>
   <a class="wf-skip-link" href="#app-main">跳至主要內容</a>
@@ -38,7 +42,7 @@
     <!-- 頁尾佔位區：文字集中於 js/config/siteConfig.js -->
     <footer id="app-footer" class="wf-footer">
       <div class="wf-footer-inner">
-        <p id="app-footer-text">[佔位] 頁尾資訊（請於 js/config/siteConfig.js 修改）</p>
+        <p id="app-footer-text">第八組</p>
       </div>
     </footer>
   </div>

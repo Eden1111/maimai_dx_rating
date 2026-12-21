@@ -1,7 +1,7 @@
 /*
  * 多世代主題引擎共用結構樣式（Theme Base）
  * - 所有色彩、漸層、圖騰素材與飾條皆透過 --th-* CSS 變數抽離，方便隨時切換或新增不同代 maimai DX 風格
- * - 僅於非 wireframe 主題（html:where([data-theme]:not([data-theme="wireframe"]))）套用視覺重構
+ * - 套用於所有已啟用主題（html:where([data-theme])，目前包含 CiRCLE 與 MAGiCAL）
  * - 完整相容 js/core/navbar.js、js/core/router.js、曲繪縮圖與雙段難度膠囊
  */
 
@@ -26,7 +26,7 @@
   display: none;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .th-bg {
+html:where([data-theme]) .th-bg {
   display: block;
   background: var(--th-outer-bg);
 }
@@ -80,52 +80,52 @@ html:where([data-theme]:not([data-theme="wireframe"])) .th-bg {
 /* =========================================================
  * 2. 主題啟用時的全域基礎與骨架
  * ========================================================= */
-html:where([data-theme]:not([data-theme="wireframe"])) body {
+html:where([data-theme]) body {
   background: transparent;
   color: var(--th-ink);
   font-family: var(--th-font-sans, "M PLUS 1p", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-shell {
+html:where([data-theme]) .wf-shell {
   position: relative;
   z-index: 1;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) h1,
-html:where([data-theme]:not([data-theme="wireframe"])) h2,
-html:where([data-theme]:not([data-theme="wireframe"])) h3 {
+html:where([data-theme]) h1,
+html:where([data-theme]) h2,
+html:where([data-theme]) h3 {
   color: var(--th-ink);
   font-weight: 800;
   letter-spacing: 0.01em;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-meta {
+html:where([data-theme]) .wf-meta {
   color: var(--th-ink-muted);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) code {
+html:where([data-theme]) code {
   background-color: var(--th-code-bg);
   color: var(--th-ink);
   border: 1px solid var(--th-border-soft);
   border-radius: 6px;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) :focus-visible {
+html:where([data-theme]) :focus-visible {
   outline: 3px solid var(--th-accent-primary);
   outline-offset: 2px;
 }
 
 /* 自訂捲軸（呼應官網細節） */
-html:where([data-theme]:not([data-theme="wireframe"])) ::-webkit-scrollbar {
+html:where([data-theme]) ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) ::-webkit-scrollbar-track {
+html:where([data-theme]) ::-webkit-scrollbar-track {
   background: rgba(255, 255, 255, 0.55);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) ::-webkit-scrollbar-thumb {
+html:where([data-theme]) ::-webkit-scrollbar-thumb {
   background: var(--th-scrollbar-thumb);
   border-radius: 999px;
   border: 2px solid rgba(255, 255, 255, 0.7);
@@ -134,7 +134,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) ::-webkit-scrollbar-thumb
 /* =========================================================
  * 3. 浮動白色膠囊頂部導覽列（參考 maimai.sega.com）
  * ========================================================= */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-header {
+html:where([data-theme]) .wf-header {
   position: sticky;
   top: 10px;
   z-index: 30;
@@ -147,33 +147,33 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-header {
 }
 
 @media (min-width: 960px) {
-  html:where([data-theme]:not([data-theme="wireframe"])) .wf-header {
+  html:where([data-theme]) .wf-header {
     top: 14px;
     margin-top: 22px;
     border-radius: 999px;
   }
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-navbar-inner {
+html:where([data-theme]) .wf-navbar-inner {
   max-width: none;
   padding: 0.45rem 1rem;
   gap: 0.5rem 0.9rem;
 }
 
 @media (min-width: 768px) {
-  html:where([data-theme]:not([data-theme="wireframe"])) .wf-navbar-inner {
+  html:where([data-theme]) .wf-navbar-inner {
     flex-wrap: wrap;
     padding: 0.45rem 1.35rem;
   }
 }
 
 @media (min-width: 1024px) {
-  html:where([data-theme]:not([data-theme="wireframe"])) .wf-navbar-inner {
+  html:where([data-theme]) .wf-navbar-inner {
     flex-wrap: nowrap;
   }
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-brand {
+html:where([data-theme]) .wf-brand {
   color: var(--th-ink);
   font-weight: 900;
   font-size: 1.02rem;
@@ -182,7 +182,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-brand {
   gap: 0.6rem;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-toggle {
+html:where([data-theme]) .wf-nav-toggle {
   background: var(--th-cta-bg);
   color: #ffffff;
   border: none;
@@ -194,16 +194,16 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-toggle {
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-toggle:hover {
+html:where([data-theme]) .wf-nav-toggle:hover {
   transform: translateY(2px);
   box-shadow: 0 2px 0 0 var(--th-cta-lip);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav {
+html:where([data-theme]) .wf-nav {
   border-top-color: var(--th-border-soft);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link {
+html:where([data-theme]) .wf-nav-link {
   position: relative;
   color: var(--th-ink);
   font-weight: 800;
@@ -215,17 +215,17 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link {
   transition: color 140ms ease, background-color 140ms ease;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link:hover {
+html:where([data-theme]) .wf-nav-link:hover {
   background-color: var(--th-hover-tint);
   color: var(--th-accent-primary);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link.is-active {
+html:where([data-theme]) .wf-nav-link.is-active {
   background-color: var(--th-hover-tint);
   color: var(--th-accent-primary);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link.is-active::after {
+html:where([data-theme]) .wf-nav-link.is-active::after {
   content: "";
   position: absolute;
   left: 14px;
@@ -239,20 +239,20 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-nav-link.is-active::a
 /* =========================================================
  * 4. 白色大圓角雙飾條主卡片（參考 .common--box）
  * ========================================================= */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-main {
-  padding: 1.4rem 1rem 4.5rem;
+html:where([data-theme]) .wf-main {
+  padding: 1.4rem 1rem 5.5rem;
 }
 
 @media (min-width: 768px) {
-  html:where([data-theme]:not([data-theme="wireframe"])) .wf-main {
-    padding: 1.9rem 1.5rem 5rem;
+  html:where([data-theme]) .wf-main {
+    padding: 1.9rem 1.5rem 6rem;
   }
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-hero,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-page-header,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box {
+html:where([data-theme]) .wf-hero,
+html:where([data-theme]) .wf-page-header,
+html:where([data-theme]) .wf-panel,
+html:where([data-theme]) .wf-status-box {
   position: relative;
   background-color: var(--th-surface);
   border: none;
@@ -263,20 +263,20 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box {
 }
 
 @media (min-width: 768px) {
-  html:where([data-theme]:not([data-theme="wireframe"])) .wf-hero,
-  html:where([data-theme]:not([data-theme="wireframe"])) .wf-page-header,
-  html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel,
-  html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box {
+  html:where([data-theme]) .wf-hero,
+  html:where([data-theme]) .wf-page-header,
+  html:where([data-theme]) .wf-panel,
+  html:where([data-theme]) .wf-status-box {
     border-radius: var(--th-box-radius-lg, 28px);
     padding: 1.75rem 1.85rem;
   }
 }
 
 /* 頂部與底部置中雙色膠囊飾條（CiRCLE：上桃紅 #f93eac / 下天藍 #6dbefe） */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-hero::before,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-page-header::before,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel::before,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box::before {
+html:where([data-theme]) .wf-hero::before,
+html:where([data-theme]) .wf-page-header::before,
+html:where([data-theme]) .wf-panel::before,
+html:where([data-theme]) .wf-status-box::before {
   content: "";
   position: absolute;
   top: 0;
@@ -289,10 +289,10 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box::before {
   pointer-events: none;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-hero::after,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-page-header::after,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel::after,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box::after {
+html:where([data-theme]) .wf-hero::after,
+html:where([data-theme]) .wf-page-header::after,
+html:where([data-theme]) .wf-panel::after,
+html:where([data-theme]) .wf-status-box::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -306,7 +306,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-status-box::after {
 }
 
 /* 面板內子卡片與首頁卡片 */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-card {
+html:where([data-theme]) .wf-card {
   background-color: var(--th-surface);
   border: 2px solid var(--th-border-soft);
   border-radius: 18px;
@@ -315,13 +315,13 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-card {
   transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-card:hover {
+html:where([data-theme]) .wf-card:hover {
   border-color: var(--th-accent-secondary);
   transform: translateY(-2px);
 }
 
 /* 首頁功能卡片（在背景畫布上更立體） */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > .wf-grid > .wf-card {
+html:where([data-theme]) .wf-page > .wf-section > .wf-grid > .wf-card {
   border: none;
   border-radius: 22px;
   box-shadow: var(--th-box-shadow);
@@ -330,7 +330,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > 
   padding-top: 1.45rem;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > .wf-grid > .wf-card::before {
+html:where([data-theme]) .wf-page > .wf-section > .wf-grid > .wf-card::before {
   content: "";
   position: absolute;
   top: 0;
@@ -342,9 +342,44 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > 
   background: var(--th-cap-top);
 }
 
+/* 首頁精簡可點擊功能磚的主題視覺與互動回饋 */
+html:where([data-theme]) .wf-feature-tile {
+  padding: 1.65rem 1.15rem 1.35rem;
+  color: var(--th-ink);
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+html:where([data-theme]) .wf-feature-tile-icon {
+  background: var(--th-tag-bg);
+  color: var(--th-accent-primary);
+  border: 2px solid var(--th-tag-border);
+  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+html:where([data-theme]) .wf-feature-tile:hover {
+  transform: translateY(-4px);
+  background-color: var(--th-hover-tint);
+}
+
+html:where([data-theme]) .wf-feature-tile:hover .wf-feature-tile-icon {
+  transform: scale(1.06);
+  background: var(--th-accent-primary);
+  border-color: var(--th-accent-primary);
+  color: #ffffff;
+}
+
+html:where([data-theme]) .wf-feature-tile:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+html:where([data-theme]) .wf-feature-tile:focus-visible {
+  outline: 3px solid var(--th-accent-primary);
+  outline-offset: 3px;
+}
+
 /* 主區塊 H2 左右對稱軌道括號（參考官網 (( Latest Information ))） */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-panel > h2,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > h2 {
+html:where([data-theme]) .wf-panel > h2,
+html:where([data-theme]) .wf-page > .wf-section > h2 {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
@@ -353,7 +388,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > 
   align-self: flex-start;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > h2 {
+html:where([data-theme]) .wf-page > .wf-section > h2 {
   background: rgba(255, 255, 255, 0.92);
   padding: 0.35rem 1.1rem;
   border-radius: 999px;
@@ -363,7 +398,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-page > .wf-section > 
 /* =========================================================
  * 5. 街機立體按壓膠囊按鈕（.wf-button）與標籤（.wf-tag）
  * ========================================================= */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-tag {
+html:where([data-theme]) .wf-tag {
   background: var(--th-tag-bg);
   color: var(--th-tag-text);
   border: 1.5px solid var(--th-tag-border);
@@ -372,7 +407,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-tag {
   padding: 0.18rem 0.68rem;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-link {
+html:where([data-theme]) .wf-link {
   color: var(--th-accent-primary);
   font-weight: 800;
   text-decoration: none;
@@ -382,13 +417,13 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-link {
   transition: background-color 140ms ease, transform 120ms ease;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-link:hover {
+html:where([data-theme]) .wf-link:hover {
   background: var(--th-accent-primary);
   color: #ffffff;
 }
 
 /* 標準大按鈕：街機立體按壓紅膠囊 */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-button {
+html:where([data-theme]) .wf-button {
   background: var(--th-cta-bg);
   color: #ffffff;
   border: none;
@@ -401,20 +436,20 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-button {
   margin-bottom: 4px;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-button:hover:not(:disabled) {
+html:where([data-theme]) .wf-button:hover:not(:disabled) {
   background: var(--th-cta-bg);
   filter: brightness(1.04);
   transform: translateY(3px);
   box-shadow: 0 2px 0 0 var(--th-cta-lip);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-button:active:not(:disabled) {
+html:where([data-theme]) .wf-button:active:not(:disabled) {
   transform: translateY(5px);
   box-shadow: none;
 }
 
 /* 小型功能按鈕（表格、曲庫列、子頁籤）：清爽白底深藍字輕立體 */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm {
+html:where([data-theme]) .wf-button.wf-button-sm {
   background: #ffffff;
   color: var(--th-ink);
   border: 2px solid var(--th-border-soft);
@@ -426,7 +461,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm {
   margin-bottom: 2px;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm:hover:not(:disabled) {
+html:where([data-theme]) .wf-button.wf-button-sm:hover:not(:disabled) {
   background: var(--th-hover-tint);
   border-color: var(--th-accent-primary);
   color: var(--th-accent-primary);
@@ -435,21 +470,21 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm:h
   box-shadow: 0 1px 0 0 var(--th-sm-btn-lip);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.is-active-tab,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm.is-active-tab {
+html:where([data-theme]) .wf-button.is-active-tab,
+html:where([data-theme]) .wf-button.wf-button-sm.is-active-tab {
   background: var(--th-accent-primary);
   border-color: var(--th-accent-primary);
   color: #ffffff;
   box-shadow: 0 3px 0 0 var(--th-accent-primary-lip);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.is-active-tab:hover:not(:disabled),
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-button.wf-button-sm.is-active-tab:hover:not(:disabled) {
+html:where([data-theme]) .wf-button.is-active-tab:hover:not(:disabled),
+html:where([data-theme]) .wf-button.wf-button-sm.is-active-tab:hover:not(:disabled) {
   background: var(--th-accent-primary);
   color: #ffffff;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-fav-btn.is-fav {
+html:where([data-theme]) .wf-fav-btn.is-fav {
   background: var(--th-hover-tint);
   border-color: var(--th-accent-primary);
   color: var(--th-accent-primary);
@@ -458,25 +493,25 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-fav-btn.is-fav {
 /* =========================================================
  * 6. 表單、輸入框、提醒與回饋
  * ========================================================= */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-inline-field > span {
+html:where([data-theme]) .wf-inline-field > span {
   white-space: nowrap;
   flex-shrink: 0;
   color: var(--th-ink);
   font-weight: 700;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-inline-field > .wf-input {
+html:where([data-theme]) .wf-inline-field > .wf-input {
   width: auto;
   max-width: 100%;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-field-label {
+html:where([data-theme]) .wf-field-label {
   color: var(--th-ink);
   font-weight: 700;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-input,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-textarea {
+html:where([data-theme]) .wf-input,
+html:where([data-theme]) .wf-textarea {
   background-color: var(--th-input-bg);
   color: var(--th-ink);
   border: 2px solid var(--th-border-soft);
@@ -486,15 +521,15 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-textarea {
   transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-input:focus,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-textarea:focus {
+html:where([data-theme]) .wf-input:focus,
+html:where([data-theme]) .wf-textarea:focus {
   outline: none;
   background-color: #ffffff;
   border-color: var(--th-accent-primary);
   box-shadow: 0 0 0 3px var(--th-focus-ring);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-notice {
+html:where([data-theme]) .wf-notice {
   background: var(--th-notice-bg);
   border: 1.5px solid var(--th-notice-border);
   border-left: 5px solid var(--th-accent-secondary);
@@ -502,7 +537,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-notice {
   color: var(--th-ink);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-feedback:not(:empty) {
+html:where([data-theme]) .wf-feedback:not(:empty) {
   background: var(--th-hover-tint);
   border: 1.5px solid var(--th-accent-primary);
   border-left: 5px solid var(--th-accent-primary);
@@ -511,7 +546,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-feedback:not(:empty) 
   font-weight: 700;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-placeholder-box {
+html:where([data-theme]) .wf-placeholder-box {
   background: var(--th-surface-soft);
   border: 2px dashed var(--th-border-soft);
   border-radius: 16px;
@@ -520,7 +555,7 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-placeholder-box {
 /* =========================================================
  * 7. 曲庫折疊列、譜面列、表格與彈窗
  * ========================================================= */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-item {
+html:where([data-theme]) .wf-song-item {
   background-color: #ffffff;
   border: 2px solid var(--th-border-soft);
   border-radius: 18px;
@@ -529,131 +564,131 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-item {
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-item:hover,
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-item[open] {
+html:where([data-theme]) .wf-song-item:hover,
+html:where([data-theme]) .wf-song-item[open] {
   border-color: var(--th-accent-primary);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-summary {
+html:where([data-theme]) .wf-song-summary {
   background-color: #ffffff;
   padding: 0.72rem 1rem;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-song-item[open] > .wf-song-summary {
+html:where([data-theme]) .wf-song-item[open] > .wf-song-summary {
   background-color: var(--th-surface-soft);
   border-bottom: 1.5px solid var(--th-border-soft);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-sheet-row {
+html:where([data-theme]) .wf-sheet-row {
   border-bottom-color: var(--th-border-soft);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-sheet-clickable {
+html:where([data-theme]) .wf-sheet-clickable {
   border-radius: 10px;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-sheet-clickable:hover {
+html:where([data-theme]) .wf-sheet-clickable:hover {
   border-color: var(--th-accent-secondary);
   background-color: var(--th-surface-soft);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-big-stat {
+html:where([data-theme]) .wf-big-stat {
   color: var(--th-ink);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-table-wrap {
+html:where([data-theme]) .wf-table-wrap {
   border: 2px solid var(--th-border-soft);
   border-radius: 14px;
   background-color: #ffffff;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-table th {
+html:where([data-theme]) .wf-table th {
   background-color: var(--th-table-head-bg);
   color: var(--th-ink);
   font-weight: 800;
   border-bottom: 2px solid var(--th-border-soft);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-table td {
+html:where([data-theme]) .wf-table td {
   border-bottom-color: var(--th-border-soft);
   font-variant-numeric: tabular-nums;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-table tbody tr:hover {
+html:where([data-theme]) .wf-table tbody tr:hover {
   background-color: var(--th-hover-tint);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-chart-title-btn {
+html:where([data-theme]) .wf-chart-title-btn {
   color: var(--th-ink);
   text-decoration-color: var(--th-accent-secondary);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-chart-title-btn:hover {
+html:where([data-theme]) .wf-chart-title-btn:hover {
   background-color: transparent;
   color: var(--th-accent-primary);
   text-decoration-color: var(--th-accent-primary);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-checkbox-pill {
+html:where([data-theme]) .wf-checkbox-pill {
   border: 2px solid var(--th-border-soft);
   border-radius: 999px;
   font-weight: 700;
   color: var(--th-ink);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-checkbox-pill:has(input:checked) {
+html:where([data-theme]) .wf-checkbox-pill:has(input:checked) {
   border-color: var(--th-accent-primary);
   background-color: var(--th-hover-tint);
   color: var(--th-accent-primary);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-credit-session {
+html:where([data-theme]) .wf-credit-session {
   border: 2px solid var(--th-border-soft);
   border-radius: 16px;
   background-color: #ffffff;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-credit-header {
+html:where([data-theme]) .wf-credit-header {
   border-bottom-color: var(--th-border-soft);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-rec-chip {
+html:where([data-theme]) .wf-rec-chip {
   border: 1.5px solid var(--th-border-soft);
   border-radius: 12px;
   background-color: var(--th-surface-soft);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-leaflet-map {
+html:where([data-theme]) .wf-leaflet-map {
   border: 2px solid var(--th-border-soft);
   border-radius: 16px;
   overflow: hidden;
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-map-locate-ctrl {
+html:where([data-theme]) .wf-map-locate-ctrl {
   border: 2px solid var(--th-accent-primary);
   border-radius: 999px;
   color: var(--th-ink);
   box-shadow: 0 3px 0 0 rgba(11, 56, 113, 0.2);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-dialog {
+html:where([data-theme]) .wf-dialog {
   border: none;
   border-radius: 24px;
   box-shadow: 12px 12px 0 0 rgba(0, 0, 0, 0.22);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-dialog::backdrop {
+html:where([data-theme]) .wf-dialog::backdrop {
   background: rgba(11, 56, 113, 0.42);
   backdrop-filter: blur(4px);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-dialog-header {
+html:where([data-theme]) .wf-dialog-header {
   border-bottom: 2px solid var(--th-border-soft);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-detail-item {
+html:where([data-theme]) .wf-detail-item {
   border: 1.5px solid var(--th-border-soft);
   border-radius: 12px;
   background-color: var(--th-surface-soft);
@@ -662,16 +697,25 @@ html:where([data-theme]:not([data-theme="wireframe"])) .wf-detail-item {
 /* =========================================================
  * 8. 頁尾（對齊官網底部純白全寬色帶）
  * ========================================================= */
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-footer {
+html:where([data-theme]) .wf-footer {
   background-color: #ffffff;
   border-top: 4px solid transparent;
   border-image: var(--th-footer-border) 1;
   box-shadow: 0 -4px 16px rgba(11, 56, 113, 0.08);
 }
 
-html:where([data-theme]:not([data-theme="wireframe"])) .wf-footer-inner {
+html:where([data-theme]) .wf-footer-inner {
   color: var(--th-ink);
   font-weight: 600;
+  text-align: center;
+  padding-inline: 1rem;
+  padding-bottom: 1.4rem;
+}
+
+@media (max-width: 639px) {
+  html:where([data-theme]) .wf-footer-inner {
+    padding-bottom: 3.6rem;
+  }
 }
 
 /* =========================================================

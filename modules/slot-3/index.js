@@ -58,11 +58,6 @@ export const slot3Module = {
     header.append(
       headerTop,
       createEl('h1', '', '實用連結'),
-      createEl(
-        'p',
-        'wf-meta',
-        '彙整 maimai DX 相關官方網站、成績入口、賽事與社群連結；日後可直接編輯 data/useful-links.json 擴充更多實用站點。'
-      )
     );
 
     // 2. 分類與關鍵字篩選列

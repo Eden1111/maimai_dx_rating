@@ -115,9 +115,7 @@ function getThemeAsset(themeId, slot) {
  */
 export function resolveB50ThemeForSiteTheme(siteThemeId) {
   const norm = String(siteThemeId || '').trim().toLowerCase();
-  if (norm === 'circle' || norm === 'magical' || norm === 'prism') return norm;
-  if (norm === 'wireframe') return 'wireframe-basic';
-  return 'circle';
+  return norm === 'magical' ? 'magical' : 'circle';
 }
 
 function resolveOfficialIconUrl(filename) {
@@ -210,12 +208,12 @@ const DIFF_STYLES = Object.freeze({
 const _coverCache = new Map();
 
 /**
- * 預設主題（外框維持原版極簡線框，格子內使用曲繪封面＋圖示徽章）
+ * 共用基底排版與色票預設值（供 CiRCLE / MAGiCAL 與日後自訂擴充主題繼承）
  */
-export const DEFAULT_WIREFRAME_THEME = Object.freeze({
-  id: 'wireframe-basic',
-  name: '極簡白底（原版）',
-  description: '外框維持原版極簡線框，格子內顯示曲繪封面、DX 星數與 FC/AP/FS 圖示徽章。',
+const BASE_B50_THEME_CONFIG = Object.freeze({
+  id: 'base',
+  name: '基底設定',
+  description: '共用 B50 圖片排版與卡片預設值。',
   palette: Object.freeze({
     canvasBg: '#ffffff',
     panelBg: '#f7f7f7',
@@ -263,7 +261,7 @@ export const DEFAULT_WIREFRAME_THEME = Object.freeze({
 });
 
 /* =========================================================
- * 多世代 B50 匯出背景／標題／頁尾繪製函式（CiRCLE / MAGiCAL / PRiSM）
+ * 多世代 B50 匯出背景／標題／頁尾繪製函式（CiRCLE / MAGiCAL）
  * ========================================================= */
 
 function drawCircleB50Background(ctx, width, height) {
@@ -568,109 +566,13 @@ function drawMagicalFooter(ctx, rect, b50, options, theme) {
   ctx.restore();
 }
 
-function drawPrismB50Background(ctx, width, height) {
-  const outerGrad = ctx.createLinearGradient(0, 0, width, height);
-  outerGrad.addColorStop(0, '#38bdf8');
-  outerGrad.addColorStop(0.38, '#818cf8');
-  outerGrad.addColorStop(0.68, '#c084fc');
-  outerGrad.addColorStop(1, '#22d3ee');
-  ctx.fillStyle = outerGrad;
-  ctx.fillRect(0, 0, width, height);
-
-  const inset = 14;
-  const innerW = width - inset * 2;
-  const innerH = height - inset * 2;
-  ctx.save();
-  drawRoundedRectPath(ctx, inset, inset, innerW, innerH, 26);
-  ctx.clip();
-
-  const innerGrad = ctx.createRadialGradient(
-    width * 0.25,
-    height * 0.2,
-    40,
-    width * 0.5,
-    height * 0.5,
-    Math.max(width, height) * 0.8
-  );
-  innerGrad.addColorStop(0, '#e0f7ff');
-  innerGrad.addColorStop(0.4, '#c7e9ff');
-  innerGrad.addColorStop(0.75, '#dcd7ff');
-  innerGrad.addColorStop(1, '#a5d8ff');
-  ctx.fillStyle = innerGrad;
-  ctx.fillRect(inset, inset, innerW, innerH);
-
-  // 細緻稜鏡菱格紋
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
-  ctx.lineWidth = 1;
-  const step = 56;
-  ctx.beginPath();
-  for (let d = -height; d < width + height; d += step) {
-    ctx.moveTo(d, 0);
-    ctx.lineTo(d + height, height);
-    ctx.moveTo(d, height);
-    ctx.lineTo(d + height, 0);
-  }
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawPrismSectionTitle(ctx, x, y, title, theme) {
-  const { typography } = theme;
-  ctx.save();
-  const label = `◇  ${title}  ◇`;
-  ctx.font = `800 18.5px ${typography.fontFamily}`;
-  const textW = ctx.measureText(label).width;
-  const pillW = textW + 32;
-  const pillH = 34;
-  const pillY = y + 3;
-
-  drawRoundedRectPath(ctx, x, pillY, pillW, pillH, 17);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#7dd3fc';
-  ctx.stroke();
-
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#162c5c';
-  ctx.fillText(label, x + 16, pillY + pillH / 2 + 0.5);
-  ctx.restore();
-}
-
-function drawPrismFooter(ctx, rect, b50, options, theme) {
-  const { x, y, w } = rect;
-  const { typography } = theme;
-  const h = 40;
-
-  ctx.save();
-  drawRoundedRectPath(ctx, x, y, w, h, 20);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#93c5fd';
-  ctx.stroke();
-
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#162c5c';
-  ctx.font = `700 13px ${typography.fontFamily}`;
-  ctx.textAlign = 'left';
-  ctx.fillText(options.siteTitle || 'maimai DX B50', x + 20, y + h / 2 + 0.5);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#4b658f';
-  ctx.font = `600 12.5px ${typography.fontFamily}`;
-  ctx.fillText(`PRiSM Style · 產生時間：${formatExportTime(options.exportedAt)}`, x + w - 20, y + h / 2 + 0.5);
-  ctx.restore();
-}
-
 export const CIRCLE_B50_THEME = Object.freeze({
-  ...DEFAULT_WIREFRAME_THEME,
+  ...BASE_B50_THEME_CONFIG,
   id: 'circle',
   name: 'CiRCLE 官方星軌風格',
-  description: '搭配 CiRCLE 網站主題的粉紫藍星軌背景、雙圓弧標題與膠囊頁尾。',
+  description: '搭配 CiRCLE 網站主題的粉紫藍星軌背景、雙圓弧標題與膠囊頁尾（國際服自動套用）。',
   palette: Object.freeze({
-    ...DEFAULT_WIREFRAME_THEME.palette,
+    ...BASE_B50_THEME_CONFIG.palette,
     canvasBg: '#ffbcd7',
     emptyCardBg: 'rgba(255, 255, 255, 0.72)',
     textPrimary: '#0b3871',
@@ -688,12 +590,12 @@ export const CIRCLE_B50_THEME = Object.freeze({
 });
 
 export const MAGICAL_B50_THEME = Object.freeze({
-  ...DEFAULT_WIREFRAME_THEME,
+  ...BASE_B50_THEME_CONFIG,
   id: 'magical',
   name: 'MAGiCAL 翡翠魔法風格',
-  description: '搭配 MAGiCAL 網站主題的魔法王國城堡湖景背景、翡翠星芒標題框與森林綠頁尾。',
+  description: '搭配 MAGiCAL 網站主題的魔法王國城堡湖景背景、翡翠星芒標題框與森林綠頁尾（日服自動套用）。',
   palette: Object.freeze({
-    ...DEFAULT_WIREFRAME_THEME.palette,
+    ...BASE_B50_THEME_CONFIG.palette,
     canvasBg: '#3aadee',
     emptyCardBg: 'rgba(255, 255, 255, 0.78)',
     textPrimary: '#17466d',
@@ -710,35 +612,10 @@ export const MAGICAL_B50_THEME = Object.freeze({
   }),
 });
 
-export const PRISM_B50_THEME = Object.freeze({
-  ...DEFAULT_WIREFRAME_THEME,
-  id: 'prism',
-  name: 'PRiSM 冰晶稜鏡風格',
-  description: '搭配 PRiSM 網站主題的冰晶水藍菱格背景與藍紫膠囊標題。',
-  palette: Object.freeze({
-    ...DEFAULT_WIREFRAME_THEME.palette,
-    canvasBg: '#c7e9ff',
-    emptyCardBg: 'rgba(255, 255, 255, 0.75)',
-    textPrimary: '#162c5c',
-    textSecondary: '#4b658f',
-    border: '#93c5fd',
-    borderStrong: '#0ea5e9',
-  }),
-  hooks: Object.freeze({
-    drawBackground: drawPrismB50Background,
-    drawHeader: null,
-    drawSectionTitle: drawPrismSectionTitle,
-    drawCard: null,
-    drawFooter: drawPrismFooter,
-  }),
-});
-
 /** @type {Map<string, object>} */
 const _themes = new Map([
   [CIRCLE_B50_THEME.id, CIRCLE_B50_THEME],
   [MAGICAL_B50_THEME.id, MAGICAL_B50_THEME],
-  [PRISM_B50_THEME.id, PRISM_B50_THEME],
-  [DEFAULT_WIREFRAME_THEME.id, DEFAULT_WIREFRAME_THEME],
 ]);
 
 /**
@@ -750,26 +627,26 @@ export function registerB50ImageTheme(themeDef) {
     throw new Error('registerB50ImageTheme: 主題必須包含有效的 id');
   }
   const merged = {
-    ...DEFAULT_WIREFRAME_THEME,
+    ...BASE_B50_THEME_CONFIG,
     ...themeDef,
     palette: {
-      ...DEFAULT_WIREFRAME_THEME.palette,
+      ...BASE_B50_THEME_CONFIG.palette,
       ...(themeDef.palette || {}),
       difficultyAccent: {
-        ...DEFAULT_WIREFRAME_THEME.palette.difficultyAccent,
+        ...BASE_B50_THEME_CONFIG.palette.difficultyAccent,
         ...(themeDef.palette?.difficultyAccent || {}),
       },
     },
     typography: {
-      ...DEFAULT_WIREFRAME_THEME.typography,
+      ...BASE_B50_THEME_CONFIG.typography,
       ...(themeDef.typography || {}),
     },
     layout: {
-      ...DEFAULT_WIREFRAME_THEME.layout,
+      ...BASE_B50_THEME_CONFIG.layout,
       ...(themeDef.layout || {}),
     },
     hooks: {
-      ...DEFAULT_WIREFRAME_THEME.hooks,
+      ...BASE_B50_THEME_CONFIG.hooks,
       ...(themeDef.hooks || {}),
     },
   };
@@ -782,7 +659,7 @@ export function getB50ImageThemes() {
 }
 
 export function getB50ImageThemeById(id) {
-  return _themes.get(id) || DEFAULT_WIREFRAME_THEME;
+  return _themes.get(id) || CIRCLE_B50_THEME;
 }
 
 function drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -1853,7 +1730,7 @@ function drawDefaultFooter(ctx, rect, b50, options, theme) {
  * 計算畫布總尺寸（邏輯像素，未乘 scale）
  */
 export function calculateB50CanvasMetrics(
-  theme = DEFAULT_WIREFRAME_THEME,
+  theme = CIRCLE_B50_THEME,
   layoutMode = 'standard'
 ) {
   const {
@@ -2048,7 +1925,7 @@ export async function renderB50ToCanvasAsync(b50, options = {}) {
       onProgress: options.onProgress || null,
     }),
     preloadPlayerCollectionImages(options.player || null),
-    preloadB50ThemeImages(options.themeId || DEFAULT_WIREFRAME_THEME.id),
+    preloadB50ThemeImages(options.themeId || CIRCLE_B50_THEME.id),
   ]);
   return renderB50ToCanvas(b50, {
     ...options,

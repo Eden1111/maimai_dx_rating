@@ -118,11 +118,6 @@ export const slot2Module = {
     header.append(
       headerTop,
       createEl('h1', '', '個人成績分析'),
-      createEl(
-        'p',
-        'wf-meta',
-        '根據您匯入的個人成績與最近 50 首遊玩紀錄，自動整理投幣局次、常玩／卡關警示、差一點達標譜面與 B50 推分定數門檻。'
-      )
     );
 
     // 2. 控制與子分頁切換列
@@ -144,12 +139,10 @@ export const slot2Module = {
     });
 
     const quickTools = createEl('div', 'wf-inline-controls');
-    const loadSampleBtn = createEl('button', 'wf-button wf-button-sm', '載入範例成績（含 50 首紀錄）');
-    loadSampleBtn.type = 'button';
     const goImportLink = Object.assign(createEl('a', 'wf-button wf-button-sm', '前往匯入官網成績'), {
       href: '#/data-transfer',
     });
-    quickTools.append(loadSampleBtn, goImportLink);
+    quickTools.append(goImportLink);
 
     topBar.append(tabBar, quickTools);
     const feedbackEl = createEl('p', 'wf-meta wf-feedback', '');
@@ -205,7 +198,7 @@ export const slot2Module = {
           createEl(
             'div',
             'wf-placeholder-box wf-dashed',
-            '尚未匯入最近 50 首遊玩紀錄。請至「成績匯入匯出」複製最新版官網擷取腳本重新匯入，或點擊上方「載入範例成績」預覽效果。'
+            '尚未匯入最近 50 首遊玩紀錄。請至「成績匯入匯出」複製最新版官網擷取腳本重新匯入。'
           )
         );
         return;
@@ -411,7 +404,7 @@ export const slot2Module = {
         createEl(
           'p',
           'wf-meta',
-          '從個人全部最佳成績中，列出距離 100.5000%（SSS+）或 100.0000%（SSS）差距在 0.15% 以內的譜面，並試算達標後對 B50 總分的實際加分。'
+          '從個人全部最佳成績中，列出距離 100.5000%（SSS+）或 100.0000%（SSS）差距在 0.15% 以內的譜面，並計算達標後對 B50 總分的實際加分。'
         )
       );
 
@@ -685,27 +678,6 @@ export const slot2Module = {
       nearMissSection.hidden = activeTab !== 'all' && activeTab !== 'nearmiss';
       pushSection.hidden = activeTab !== 'all' && activeTab !== 'push';
     }
-
-    loadSampleBtn.addEventListener('click', async () => {
-      loadSampleBtn.disabled = true;
-      try {
-        if (!dataset) dataset = await dxdataService.load();
-        const settings = settingsStore.getAll();
-        const res = await scoresStore.loadSampleScores({
-          dataset,
-          region: settings.region,
-          currentVersionOverride: settings.currentVersionOverride,
-          b15VersionScope: settings.b15VersionScope,
-        });
-        if (isMounted) {
-          setFeedback(
-            `已載入 ${res.totalCount} 筆範例成績與 ${res.recentCount} 首模擬最近遊玩紀錄，可立即檢視 5 項分析！`
-          );
-        }
-      } finally {
-        if (isMounted) loadSampleBtn.disabled = false;
-      }
-    });
 
     async function ensureLoaded() {
       if (!dataset) {

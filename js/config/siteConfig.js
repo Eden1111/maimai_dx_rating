@@ -7,16 +7,13 @@
  */
 export const SITE_CONFIG = Object.freeze({
   // [TODO: 自訂修改處] 瀏覽器分頁標題（<title>）
-  pageTitle: '[佔位] 專案名稱 - 靜態工具箱',
+  pageTitle: 'maimai資料查詢與個人數據分析',
 
   // [TODO: 自訂修改處] 頂部導覽列與首頁顯示的主標題
-  siteTitle: '[佔位] 網站主標題',
+  siteTitle: 'maimai資料查詢與個人數據分析',
 
-  // [TODO: 自訂修改處] 首頁顯示的副標題／網站定位說明
-  siteSubtitle: '[佔位] 這裡是網站副標題說明，請於 js/config/siteConfig.js 修改為正式名稱與簡介。',
-
-  // [TODO: 自訂修改處] 頁尾佔位資訊
-  footerText: '[佔位] 頁尾資訊（請於 js/config/siteConfig.js 修改）',
+  // [TODO: 自訂修改處] 頁尾資訊
+  footerText: '第八組',
 
   // 預設首頁路由
   defaultRoute: '/',
@@ -25,7 +22,7 @@ export const SITE_CONFIG = Object.freeze({
   categories: Object.freeze({
     OVERVIEW: '核心總覽',
     LOOKUP: '資料查詢',
-    CALCULATOR: '試算工具',
+    CALCULATOR: '計算工具',
     DATA: '資料管理',
     EXTENSION: '預留擴充',
   }),

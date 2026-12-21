@@ -320,6 +320,68 @@ a {
   color: var(--wf-text-muted);
 }
 
+/* 首頁精簡可點擊功能磚（整張卡片皆可點擊） */
+.wf-feature-tile {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.7rem;
+  min-height: 132px;
+}
+
+.wf-feature-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+.wf-feature-tile-icon svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.wf-feature-tile-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 639px) {
+  .wf-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wf-space-sm);
+  }
+
+  .wf-feature-tile {
+    min-height: 118px;
+    padding: 1.25rem 0.75rem 1.05rem;
+  }
+
+  .wf-feature-tile-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+
+  .wf-feature-tile-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .wf-feature-tile-title {
+    font-size: 0.98rem;
+  }
+}
+
 /* 線框佔位區塊 */
 .wf-placeholder-box {
   border: 1px solid var(--wf-border);
@@ -519,6 +581,10 @@ a {
   padding: 0.5rem 0.75rem;
   border: 1px dashed var(--wf-border-strong);
   background-color: var(--wf-surface);
+}
+
+.wf-feedback:empty {
+  display: none;
 }
 
 .wf-feedback:not(:empty) {

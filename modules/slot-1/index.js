@@ -75,11 +75,6 @@ export const slot1Module = {
     header.append(
       headerTop,
       createEl('h1', '', '台灣 maimai DX 機台地圖'),
-      createEl(
-        'p',
-        'wf-meta',
-        '使用 Leaflet.js + OpenStreetMap 搭配本地資料檔（data/arcades.json）呈現；資料來源整理自 maimaidx.tw/map/ 與 SEGA ALL.Net 公開設置店鋪資料。'
-      )
     );
 
     // 2. Leaflet 互動地圖區塊（位於篩選選項上方，地圖右上角內建「◎ 定位目前位置」按鈕）

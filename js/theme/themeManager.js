@@ -1,16 +1,20 @@
 /**
  * 全站多世代視覺主題管理器（獨立於 js/core/，不影響任何計分、API 與成績儲存邏輯）
- * - 負責讀取／儲存目前選擇的世代主題（localStorage: dx_tool_theme_v1）
- * - 即時切換 <html data-theme="...">
- * - 掛載主題背景畫布層（.th-bg）、左下角世代主題切換膠囊（.th-switcher）與右下角 TOP ▲ 按鈕（.th-top-btn）
+ * - 依使用者設定的遊戲區域自動切換主題（日服 JP -> MAGiCAL、國際服 INTL -> CiRCLE）
+ * - 仍保留左下角主題切換膠囊（.th-switcher）可隨時於 CiRCLE / MAGiCAL 間手動切換
+ * - 掛載主題背景畫布層（.th-bg）與右下角 TOP ▲ 按鈕（.th-top-btn）
  */
+import { eventBus } from '../core/eventBus.js';
+import { settingsStore } from '../services/settingsStore.js';
 import {
   DEFAULT_THEME_ID,
   getSiteThemeById,
   getSiteThemes,
+  getThemeIdForRegion,
 } from './themeRegistry.js';
 
-export const THEME_STORAGE_KEY = 'dx_tool_theme_v1';
+export const THEME_OVERRIDE_STORAGE_KEY = 'dx_tool_theme_override_v1';
+const LEGACY_THEME_STORAGE_KEY = 'dx_tool_theme_v1';
 
 let currentThemeId = DEFAULT_THEME_ID;
 let switcherLabelEl = null;
@@ -18,22 +22,52 @@ let switcherDotEl = null;
 let menuEl = null;
 let toggleBtnEl = null;
 let isMenuOpen = false;
+let regionListenerBound = false;
 
-function readSavedThemeId() {
+function readManualThemeOverride() {
   try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return getSiteThemeById(saved)?.id || DEFAULT_THEME_ID;
+    const saved = window.localStorage.getItem(THEME_OVERRIDE_STORAGE_KEY);
+    if (!saved) return null;
+    const matched = getSiteThemes().find((t) => t.id === saved.trim().toLowerCase());
+    return matched ? matched.id : null;
   } catch {
-    return DEFAULT_THEME_ID;
+    return null;
   }
 }
 
-function saveThemeId(id) {
+function saveManualThemeOverride(id) {
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, id);
+    const autoId = getThemeIdForRegion(settingsStore.getAll().region);
+    if (id === autoId) {
+      window.localStorage.removeItem(THEME_OVERRIDE_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(THEME_OVERRIDE_STORAGE_KEY, id);
+    }
   } catch {
     // ignore storage errors
   }
+}
+
+function clearManualThemeOverride() {
+  try {
+    window.localStorage.removeItem(THEME_OVERRIDE_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function cleanupLegacyThemeKey() {
+  try {
+    window.localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function resolveInitialThemeId() {
+  const manual = readManualThemeOverride();
+  if (manual) return manual;
+  return getThemeIdForRegion(settingsStore.getAll().region);
 }
 
 export function getActiveThemeId() {
@@ -45,7 +79,7 @@ export function applySiteTheme(themeId, { persist = true } = {}) {
   currentThemeId = theme.id;
   document.documentElement.dataset.theme = theme.id;
   if (persist) {
-    saveThemeId(theme.id);
+    saveManualThemeOverride(theme.id);
   }
   syncSwitcherUI();
   window.dispatchEvent(new CustomEvent('dx-theme:changed', { detail: { theme } }));
@@ -103,12 +137,12 @@ function mountThemeSwitcher() {
   const menu = document.createElement('div');
   menu.className = 'th-switcher-menu';
   menu.setAttribute('role', 'radiogroup');
-  menu.setAttribute('aria-label', '選擇 maimai 世代視覺主題');
+  menu.setAttribute('aria-label', '選擇 maimai dx視覺主題');
   menu.hidden = true;
 
   const menuHeader = document.createElement('div');
   menuHeader.className = 'th-switcher-header';
-  menuHeader.textContent = '切換世代視覺風格';
+  menuHeader.textContent = '切換視覺主題';
   menu.appendChild(menuHeader);
 
   getSiteThemes().forEach((theme) => {
@@ -157,7 +191,7 @@ function mountThemeSwitcher() {
   btn.className = 'th-switcher-trigger';
   btn.setAttribute('aria-haspopup', 'true');
   btn.setAttribute('aria-expanded', 'false');
-  btn.title = '切換不同 maimai 世代視覺風格';
+  btn.title = '切換maimai dx視覺風格';
 
   const dot = document.createElement('span');
   dot.className = 'th-trigger-dot';
@@ -222,9 +256,34 @@ function mountBackToTopButton() {
   document.body.appendChild(topBtn);
 }
 
+function bindRegionAutoThemeSync() {
+  if (regionListenerBound) return;
+  regionListenerBound = true;
+
+  eventBus.on('settings:changed', (payload) => {
+    if (payload?.key !== 'region') return;
+    const region = payload.settings?.region || settingsStore.getAll().region;
+    const autoThemeId = getThemeIdForRegion(region);
+
+    if (payload.autoDetected) {
+      // 首次 IP 自動偵測僅在使用者尚未手動覆寫主題時跟隨切換
+      if (!readManualThemeOverride()) {
+        applySiteTheme(autoThemeId, { persist: false });
+      }
+      return;
+    }
+
+    // 使用者手動切換日服／國際服時，一律清除手動主題覆寫並立即自動切換
+    clearManualThemeOverride();
+    applySiteTheme(autoThemeId, { persist: false });
+  });
+}
+
 function initThemeSystem() {
-  const initialId = readSavedThemeId();
+  cleanupLegacyThemeKey();
+  const initialId = resolveInitialThemeId();
   applySiteTheme(initialId, { persist: false });
+  bindRegionAutoThemeSync();
   mountBackdropLayer();
   mountThemeSwitcher();
   mountBackToTopButton();

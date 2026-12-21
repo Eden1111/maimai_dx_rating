@@ -183,41 +183,66 @@ export const DESKTOP_CONSOLE_SCRIPT = `(async () => {
     if (recRes.ok) {
       const recHtml = await recRes.text();
       const recDoc = new DOMParser().parseFromString(recHtml, 'text/html');
-      const logBlocks = recDoc.querySelectorAll('.p_10.t_l.f_0.v_b');
-      logBlocks.forEach((box) => {
-        const top = box.querySelector('.playlog_top_container');
-        if (!top) return;
-        const diffSrc = top.querySelector('img.playlog_diff')?.getAttribute('src') || '';
-        const difficulty =
-          diffSrc.includes('remaster') ? 'remaster' :
-          diffSrc.includes('master') ? 'master' :
-          diffSrc.includes('expert') ? 'expert' :
-          diffSrc.includes('advanced') ? 'advanced' :
-          diffSrc.includes('basic') ? 'basic' :
-          diffSrc.includes('utage') ? 'utage' : '';
-        const subSpans = [...top.querySelectorAll('.sub_title span')].map((s) => s.textContent.trim());
-        const trackMatch = (subSpans[0] || '').match(/TRACK\\s*0?(\\d+)/i);
-        const trackNo = trackMatch ? parseInt(trackMatch[1], 10) : null;
-        const playedAt = subSpans[1] || '';
+      const seenBoxes = new Set();
+      recDoc.querySelectorAll('.playlog_top_container').forEach((top) => {
+        const box = top.closest('.p_10.t_l.f_0.v_b') || top.parentElement;
+        if (!box || seenBoxes.has(box)) return;
+        seenBoxes.add(box);
 
-        const titleNode = box.querySelector('.basic_block .m_5.p_5.p_l_10.f_13') || box.querySelector('.basic_block .f_13');
+        const diffSrc = (top.querySelector('img.playlog_diff')?.getAttribute('src') || '').toLowerCase();
+        const contCls = (
+          box.querySelector('[class*="playlog_"][class*="_container"]:not(.playlog_top_container)')?.className || ''
+        ).toLowerCase();
+        const diffHint = \`\${diffSrc} \${contCls}\`;
+        const difficulty =
+          /remaster|re_master/.test(diffHint) ? 'remaster' :
+          diffHint.includes('master') ? 'master' :
+          diffHint.includes('expert') ? 'expert' :
+          diffHint.includes('advanced') ? 'advanced' :
+          diffHint.includes('basic') ? 'basic' :
+          diffHint.includes('utage') ? 'utage' : '';
+
+        const subEl = top.querySelector('.sub_title');
+        const subText = subEl?.textContent || top.textContent || '';
+        const subSpans = subEl ? [...subEl.querySelectorAll('span')].map((s) => s.textContent.trim()) : [];
+        const trackMatch = subText.match(/TRACK\\s*0?(\\d+)/i);
+        const trackNo = trackMatch ? parseInt(trackMatch[1], 10) : null;
+        const dateMatch = subText.match(/(\\d{4}\\/\\d{1,2}\\/\\d{1,2}\\s+\\d{1,2}:\\d{2})/);
+        const playedAt = dateMatch ? dateMatch[1] : (subSpans[1] || '');
+
+        const titleNode =
+          box.querySelector('.basic_block.m_5.p_5.p_l_10.f_13') ||
+          box.querySelector('.basic_block.f_13') ||
+          box.querySelector('.basic_block') ||
+          box.querySelector('.music_name_block');
         let songId = '';
         if (titleNode) {
           const clone = titleNode.cloneNode(true);
           clone.querySelectorAll('span, img, div').forEach((n) => n.remove());
           songId = clone.textContent.trim();
+          if (!songId) {
+            const clone2 = titleNode.cloneNode(true);
+            clone2.querySelectorAll('.playlog_level_icon, .playlog_utage_kanji, .music_lv_block, img').forEach((n) => n.remove());
+            songId = clone2.textContent.trim();
+          }
         }
-        const scoreText = box.querySelector('.playlog_achievement_txt')?.textContent?.trim() || '';
-        const achievement = parseFloat(scoreText.replace('%', ''));
+        const scoreText = (box.querySelector('.playlog_achievement_txt')?.textContent || '').replace(/[\\s%]/g, '');
+        const achievement = parseFloat(scoreText);
         if (!songId || !difficulty || Number.isNaN(achievement)) return;
 
-        const kindSrc = box.querySelector('img.playlog_music_kind_icon')?.getAttribute('src') || '';
+        const kindSrc = (
+          box.querySelector('img.playlog_music_kind_icon')?.getAttribute('src') ||
+          box.querySelector('img[src*="music_standard"], img[src*="music_dx"], img[src*="music_utage"]')?.getAttribute('src') ||
+          ''
+        ).toLowerCase();
         const type =
           difficulty === 'utage' || kindSrc.includes('utage') ? 'utage' :
           kindSrc.includes('music_standard') ? 'std' : 'dx';
         const imgs = [...box.querySelectorAll('img')].map((img) => img.getAttribute('src') || '');
         const fcStatus = parseFcFromImgs(imgs);
-        const isNewRecord = Boolean(box.querySelector('img.playlog_achievement_newrecord'));
+        const isNewRecord = Boolean(
+          box.querySelector('img.playlog_achievement_newrecord, .playlog_achievement_newrecord, img[src*="newrecord"]')
+        );
 
         recentPlays.push({ songId, type, difficulty, achievement, fcStatus, trackNo, playedAt, isNewRecord });
       });

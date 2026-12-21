@@ -6,3 +6,10 @@ desktop.ini
 
 # 個人本機測試檔（不更動本機檔案，僅排除不上傳公開頁面）
 test.html
+
+# 開發過程文件與本機打包壓縮檔（不上傳至 GitHub）
+plan.md
+PROJECT_RULES.md
+FILE_GUIDE.md
+data/SCHEMA_PLAN.md
+*.zip

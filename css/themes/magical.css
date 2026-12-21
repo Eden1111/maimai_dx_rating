@@ -3,7 +3,7 @@
  * - 碧藍魔法王國天空＋官方城堡彩虹湖景＋飄浮雲朵與音符
  * - 翡翠水藍多層光環白卡（#45e7e9 / #41b48f / #1e7342 + 內發光 #6dbefe）
  * - 官方翡翠星芒六角標題框（title_base.png）＋ MAGiCAL 金綠 Logo（logo.png）
- * - 桃紅魔法發光膠囊按鈕（#f3497f + #41b48f 光暈）＋ 森林綠頁尾（#1e7342 / #cfeb16）＋ 官方彩虹披風でらっくま「上へもどる」
+ * - 翡翠漸層發光膠囊按鈕（#32c99e → #249b76 + #166238 立體底邊）＋ 森林綠頁尾（#1e7342 / #cfeb16）＋ 官方彩虹披風でらっくま「上へもどる」
  */
 
 html[data-theme="magical"] {
@@ -54,8 +54,8 @@ html[data-theme="magical"] {
   --th-cap-top: linear-gradient(90deg, #45e7e9, #41b48f);
   --th-cap-bottom: linear-gradient(90deg, #41b48f, #1e7342);
 
-  --th-cta-bg: #f3497f;
-  --th-cta-lip: #b82152;
+  --th-cta-bg: linear-gradient(180deg, #32c99e 0%, #249b76 100%);
+  --th-cta-lip: #166238;
   --th-sm-btn-lip: rgba(30, 115, 66, 0.26);
 
   --th-tag-bg: #e6faf3;
@@ -234,7 +234,11 @@ html[data-theme="magical"] .wf-page > .wf-section > h2 {
   }
 }
 
-/* MAGiCAL 桃紅發光按鈕（hover 加上官網招牌白＋翡翠光暈） */
+/* MAGiCAL 翡翠漸層發光按鈕（hover 加上官網招牌白＋翡翠光暈） */
+html[data-theme="magical"] .wf-button:not(.wf-button-sm) {
+  text-shadow: 0 1px 2px rgba(23, 70, 109, 0.45);
+}
+
 html[data-theme="magical"] .wf-button:hover:not(:disabled) {
   filter: brightness(1.06) drop-shadow(0 0 5px #ffffff) drop-shadow(0 0 7px #41b48f);
 }

@@ -282,11 +282,6 @@ export const songsModule = {
     header.append(
       headerTop,
       createEl('h1', '', '曲庫查詢'),
-      createEl(
-        'p',
-        'wf-meta',
-        '以歌曲為一列點擊展開譜面；點擊任一譜面可檢視物量扣分與評價 Rating 詳情，並支援歌曲／譜面愛心收藏。'
-      )
     );
 
     // 曲庫狀態與區域列

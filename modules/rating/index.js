@@ -62,10 +62,10 @@ let activeCleanup = null;
 
 export const ratingModule = {
   id: 'rating',
-  title: 'Rating 試算',
+  title: 'Rating 計算',
   route: '/rating',
   category: SITE_CONFIG.categories.CALCULATOR,
-  description: '單曲 Rating 即時試算、AP 額外 +1 開關、舊版 B35 與現行版 B15 自動分類排序與成績持久化。',
+  description: '單曲 Rating 即時計算、AP 額外 +1 開關、舊版 B35 與現行版 B15',
   status: 'active',
   showInNav: true,
   order: 20,
@@ -102,15 +102,10 @@ export const ratingModule = {
     );
     header.append(
       headerTop,
-      createEl('h1', '', 'Rating 與 B50 試算'),
-      createEl(
-        'p',
-        'wf-meta',
-        '採用標準 maimai DX Rating 公式；宴會場譜面不計入 B50，成績自動儲存於本機 localStorage。'
-      )
+      createEl('h1', '', 'Rating 與 B50 計算'),
     );
 
-    // 2. 全域計分規則設定列（區域、現行版本覆寫、AP+1 開關、範例測試成績）
+    // 2. 全域計分規則設定列（區域、現行版本覆寫、AP+1 開關）
     const configSection = createEl('section', 'wf-section wf-panel');
     const configRow = createEl('div', 'wf-toolbar');
 
@@ -150,20 +145,18 @@ export const ratingModule = {
     const rightControls = createEl('div', 'wf-inline-controls');
     const exportImgBtn = createEl('button', 'wf-button', '匯出 B50 圖片');
     exportImgBtn.type = 'button';
-    const loadSampleBtn = createEl('button', 'wf-button', '載入範例測試成績');
-    loadSampleBtn.type = 'button';
     const goTransferLink = Object.assign(createEl('a', 'wf-button', '匯入／匯出 JSON'), {
       href: '#/data-transfer',
     });
-    rightControls.append(exportImgBtn, loadSampleBtn, goTransferLink);
+    rightControls.append(exportImgBtn, goTransferLink);
 
     configRow.append(leftControls, rightControls);
     const feedbackLine = createEl('p', 'wf-meta wf-feedback', '');
     configSection.append(configRow, feedbackLine);
 
-    // 3. 單曲即時試算區（同時支援手動定數與選曲儲存）
+    // 3. 單曲即時計算區（同時支援手動定數與選曲儲存）
     const calcSection = createEl('section', 'wf-section wf-panel');
-    calcSection.append(createEl('h2', '', '單曲即時試算與快速記分'));
+    calcSection.append(createEl('h2', '', '單曲計算'));
 
     const calcTwoCol = createEl('div', 'wf-two-col');
 
@@ -187,7 +180,7 @@ export const ratingModule = {
     pickerField.append(sheetSelect);
 
     // 譜面定數與達成率上方的模式提示列
-    const calcModeLine = createEl('p', 'wf-field-label', '純手動輸入定數（不綁定譜面）');
+    const calcModeLine = createEl('p', 'wf-field-label', '手動輸入定數（不綁定譜面）');
     calcModeLine.style.marginBottom = '0';
 
     // 定數與達成率
@@ -201,6 +194,7 @@ export const ratingModule = {
     constInput.min = '1.0';
     constInput.max = '15.5';
     constInput.value = '14.5';
+    constInput.placeholder = '例如 14.5';
     constInput.className = 'wf-input';
     constField.append(constInput);
 
@@ -212,6 +206,7 @@ export const ratingModule = {
     accInput.min = '0';
     accInput.max = '101';
     accInput.value = '100.5000';
+    accInput.placeholder = '例如 100.5000';
     accInput.className = 'wf-input';
     accField.append(accInput);
 
@@ -233,7 +228,7 @@ export const ratingModule = {
     const saveSingleBtn = createEl('button', 'wf-button', '儲存所選譜面至我的成績');
     saveSingleBtn.type = 'submit';
     saveSingleBtn.disabled = true;
-    const clearSelectBtn = createEl('button', 'wf-button', '切換為純手動試算');
+    const clearSelectBtn = createEl('button', 'wf-button', '清空');
     clearSelectBtn.type = 'button';
     calcActions.append(saveSingleBtn, clearSelectBtn);
 
@@ -476,7 +471,7 @@ export const ratingModule = {
       nameField.append(playerNameInput);
 
       const themeField = createEl('label', 'wf-field');
-      themeField.append(createEl('span', 'wf-field-label', '圖片背景與美術風格（預設跟隨目前網站主題）'));
+      themeField.append(createEl('span', 'wf-field-label', '版本風格'));
       const themeSelect = document.createElement('select');
       themeSelect.className = 'wf-input';
       getB50ImageThemes().forEach((t) => {
@@ -832,9 +827,26 @@ export const ratingModule = {
 
     function renderSingleCalcPreview() {
       const settings = settingsStore.getAll();
-      const constant = Number(constInput.value);
-      const achievement = Number(accInput.value);
+      const rawConst = constInput.value.trim();
+      const rawAcc = accInput.value.trim();
       const fcStatus = fcSelect.value;
+
+      calcResultBox.innerHTML = '';
+
+      const title = createEl('h3', '', '即時計算結果');
+      if (rawConst === '' || rawAcc === '') {
+        const emptyStat = createEl('p', 'wf-big-stat', '單曲 Rating：-');
+        const emptyHint = createEl(
+          'p',
+          'wf-meta',
+          '請從左側選擇譜面，或輸入譜面定數與達成率即可即時計算。'
+        );
+        calcResultBox.append(title, emptyStat, emptyHint);
+        return;
+      }
+
+      const constant = Number(rawConst);
+      const achievement = Number(rawAcc);
 
       const calc = calculateSingleRating({
         constant,
@@ -843,14 +855,11 @@ export const ratingModule = {
         apBonusEnabled: settings.apBonusEnabled,
       });
 
-      calcResultBox.innerHTML = '';
-
-      const title = createEl('h3', '', '即時試算結果');
       const bigNum = createEl('p', 'wf-big-stat', `單曲 Rating：${calc.rating}`);
       const formulaDetail = createEl(
         'p',
         'wf-meta',
-        `階級：${calc.rank}｜係數：${calc.factor.toFixed(1)}｜計入達成率：${calc.cappedAchievement.toFixed(4)}%｜基礎分 ${calc.baseRating}${calc.apBonus ? ' + AP加成 1' : ''}`
+        `評分：${calc.rank}｜係數：${calc.factor.toFixed(1)}｜計入達成率：${calc.cappedAchievement.toFixed(4)}%｜基礎分 ${calc.baseRating}${calc.apBonus ? ' + AP加成 1' : ''}`
       );
 
       calcResultBox.append(title, bigNum, formulaDetail);
@@ -871,7 +880,7 @@ export const ratingModule = {
             apBonusEnabled: settings.apBonusEnabled,
           });
           const diff = calc.rating - oldCalc.rating;
-          impactText = `此譜面目前記錄為 ${existing.achievement.toFixed(4)}%（Rt ${oldCalc.rating}），本次試算差值：${diff >= 0 ? `+${diff}` : diff}。`;
+          impactText = `此譜面目前記錄為 ${existing.achievement.toFixed(4)}%（Rt ${oldCalc.rating}），本次計算差值：${diff >= 0 ? `+${diff}` : diff}。`;
         } else if (calc.rating > floor) {
           impactText = `目前 ${bucketName} 地板為 ${floor}，若儲存此成績可入榜（預計淨增約 +${calc.rating - floor}）。`;
         } else {
@@ -925,7 +934,7 @@ export const ratingModule = {
           createEl(
             'div',
             'wf-placeholder-box wf-dashed',
-            '尚無此分組的成績紀錄。可至曲庫查詢快速加入、使用上方選歌儲存，或點選「載入範例測試成績」。'
+            '尚無此分組的成績紀錄。可至曲庫查詢快速加入、使用上方選歌儲存，或前往「成績匯入匯出」匯入成績。'
           )
         );
         return fragment;
@@ -1004,7 +1013,7 @@ export const ratingModule = {
 
         const tdOps = createEl('td', 'wf-table-ops');
 
-        const editBtn = createEl('button', 'wf-button wf-button-sm', '帶入試算');
+        const editBtn = createEl('button', 'wf-button wf-button-sm', '帶入計算');
         editBtn.type = 'button';
         editBtn.addEventListener('click', () => {
           pickerSearch.value = item.title;
@@ -1020,7 +1029,7 @@ export const ratingModule = {
           fcSelect.value = item.fcStatus;
           renderSingleCalcPreview();
           window.scrollTo({ top: 0, behavior: 'auto' });
-          setFeedback(`已將「${item.title}」帶入上方試算區，修改達成率後可直接覆蓋更新。`);
+          setFeedback(`已將「${item.title}」帶入上方計算區，修改達成率後可直接覆蓋更新。`);
         });
 
         const delBtn = createEl('button', 'wf-button wf-button-sm', '刪除');
@@ -1244,27 +1253,6 @@ export const ratingModule = {
 
     exportImgBtn.addEventListener('click', openExportDialog);
 
-    loadSampleBtn.addEventListener('click', async () => {
-      loadSampleBtn.disabled = true;
-      try {
-        if (!dataset) dataset = await dxdataService.load();
-        const settings = settingsStore.getAll();
-        const res = await scoresStore.loadSampleScores({
-          dataset,
-          region: settings.region,
-          currentVersionOverride: settings.currentVersionOverride,
-          b15VersionScope: settings.b15VersionScope,
-        });
-        if (isMounted) {
-          setFeedback(
-            `已載入 ${res.totalCount} 筆範例測試成績（舊版 ${res.oldCount} 筆、現行版 ${res.newCount} 筆，可完整驗證 B35＋B15 與置換）。`
-          );
-        }
-      } finally {
-        if (isMounted) loadSampleBtn.disabled = false;
-      }
-    });
-
     pickerSearch.addEventListener('input', () => {
       refreshSheetPicker({ autoSelectFirst: true });
       renderSingleCalcPreview();
@@ -1284,6 +1272,10 @@ export const ratingModule = {
     clearSelectBtn.addEventListener('click', () => {
       pickerSearch.value = '';
       selectedSheet = null;
+      sheetSelect.value = '';
+      constInput.value = '';
+      accInput.value = '';
+      fcSelect.value = '';
       refreshSheetPicker();
       renderSingleCalcPreview();
     });
@@ -1296,6 +1288,10 @@ export const ratingModule = {
       e.preventDefault();
       if (!selectedSheet) {
         setFeedback('請先從上方曲庫選取一張譜面，才能儲存至我的成績。');
+        return;
+      }
+      if (accInput.value.trim() === '') {
+        setFeedback('請輸入達成率（0 ～ 101.0000%）。');
         return;
       }
       const acc = Number(accInput.value);

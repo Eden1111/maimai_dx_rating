@@ -1,6 +1,5 @@
 import { SITE_CONFIG } from '../../js/config/siteConfig.js';
 import { dxdataService } from '../../js/services/dxdataService.js';
-import { settingsStore } from '../../js/services/settingsStore.js';
 import { scoresStore } from '../../js/services/scoresStore.js';
 import {
   buildMobileBookmarkletCode,
@@ -51,7 +50,7 @@ export const dataTransferModule = {
   title: '成績匯入匯出',
   route: '/data-transfer',
   category: SITE_CONFIG.categories.DATA,
-  description: '本機 JSON 成績檔案匯出備份、匯入還原、範例測試資料載入與曲庫快取管理。',
+  description: '本機 JSON 成績檔案匯出備份、匯入還原與曲庫快取管理。',
   status: 'active',
   showInNav: true,
   order: 30,
@@ -72,11 +71,6 @@ export const dataTransferModule = {
     header.append(
       headerTop,
       createEl('h1', '', '成績匯入匯出與資料管理'),
-      createEl(
-        'p',
-        'wf-meta',
-        '所有個人成績皆儲存於本機瀏覽器 localStorage，可隨時匯出 JSON 備份或還原至其他裝置。'
-      )
     );
 
     const statusFeedback = createEl('p', 'wf-meta wf-feedback', '');
@@ -151,11 +145,6 @@ export const dataTransferModule = {
     const guideSection = createEl('section', 'wf-section wf-panel');
     guideSection.append(
       createEl('h2', '', '如何從官網（maimai DX NET）獲取自己的成績 JSON'),
-      createEl(
-        'p',
-        'wf-meta',
-        '全程於您自己的瀏覽器內執行，不索取 SEGA ID 帳密或 Cookie，也不傳送資料至第三方伺服器。請依您的裝置切換下方教學：'
-      )
     );
 
     const guideTabBar = createEl('div', 'wf-inline-controls');
@@ -168,18 +157,12 @@ export const dataTransferModule = {
     // 3A. 手機／平板版面板
     const mobilePane = createEl('div', 'wf-section');
 
-    const mobileIntro = createEl(
-      'p',
-      'wf-meta wf-notice',
-      '手機與平板不需安裝任何外掛 App！只需將下方程式碼存成瀏覽器書籤，登入官網後點一下書籤，畫面頂端即會立即跳出浮動進度條並自動完整抓取（玩家 ID、最近 50 首、全 5 難度最佳成績與所有有遊玩紀錄歌曲的各譜面遊玩次數）。若已遊玩曲目較多可能需等待數十秒至數分鐘，過程可隨時點「略過剩餘遊玩次數，立即輸出」提前完成，最後點「下載 JSON 檔」或「一鍵複製 JSON」貼回本頁匯入。'
-    );
-
     const bmWrap = createEl('div', 'wf-field');
     bmWrap.append(
       createEl(
         'span',
         'wf-field-label',
-        '手機／平板書籤小工具程式碼（極短載入器版，不會被手機書籤長度截斷，且日後更新免重貼）'
+        '手機／平板書籤小工具程式碼'
       )
     );
     const bmTextarea = document.createElement('textarea');
@@ -189,7 +172,7 @@ export const dataTransferModule = {
     bmTextarea.value = mobileBookmarkletCode;
 
     const bmActions = createEl('div', 'wf-actions');
-    const copyBmBtn = createEl('button', 'wf-button', '一鍵複製手機／平板書籤程式碼');
+    const copyBmBtn = createEl('button', 'wf-button', '複製手機／平板書籤程式碼');
     copyBmBtn.type = 'button';
     const testBmLink = createEl('a', 'wf-button', '在本頁測試書籤（iPad 可直接拖到書籤列）');
     testBmLink.href = mobileBookmarkletCode;
@@ -209,28 +192,28 @@ export const dataTransferModule = {
     iosSteps.className = 'wf-guide-steps';
     iosSteps.innerHTML = `
       <li><strong>iPad 最快方法</strong>：在 Safari 開啟「顯示喜好項目列」，直接長按上方「<strong>在本頁測試書籤（iPad 可直接拖到書籤列）</strong>」按鈕拖曳到書籤列即可（可改名為 <code>匯出 maimai 成績</code>）。</li>
-      <li><strong>手動加入方法</strong>：先點「<strong>一鍵複製手機／平板書籤程式碼</strong>」→ 點 Safari 分享圖示「<strong>加入書籤</strong>」並命名為 <code>匯出 maimai 成績</code>。</li>
+      <li><strong>手動加入方法</strong>：先點「<strong>複製手機／平板書籤程式碼</strong>」→ 點 Safari 分享圖示「<strong>加入書籤</strong>」並命名為 <code>匯出 maimai 成績</code>。</li>
       <li>打開書籤清單 → 點「<strong>編輯</strong>」→ 點選該書籤 → <strong>清空原本網址並貼上複製的 <code>javascript:void(...)</code> 程式碼</strong>（確認開頭是 <code>javascript:</code>、結尾是 <code>(document))</code>，不可有多餘空白或反引號）→ 按完成。</li>
       <li>登入官網（<code>maimaidx-eng.com</code> 或 <code>maimaidx.jp</code>），在登入後任一頁面點書籤「<strong>匯出 maimai 成績</strong>」，畫面頂端立即跳出白底黑框進度條即代表成功啟動！</li>
-      <li>待進度達 100% 後（趕時間可隨時點「略過剩餘遊玩次數，立即輸出」），點「<strong>一鍵複製 JSON</strong>」或「<strong>下載 JSON 檔</strong>」，切回本頁上方匯入即可。</li>
+      <li>待進度達 100% 後（趕時間可隨時點「略過剩餘遊玩次數，立即輸出」），點「<strong>複製 JSON</strong>」或「<strong>下載 JSON 檔</strong>」，切回本頁上方匯入即可。</li>
     `;
     iosCard.append(iosSteps);
 
     const androidCard = createEl('div', 'wf-card');
-    androidCard.append(createEl('h3', '', 'Android / iPad（Chrome）使用步驟'));
+    androidCard.append(createEl('h3', '', 'Android（Chrome）使用步驟'));
     const androidSteps = document.createElement('ol');
     androidSteps.className = 'wf-guide-steps';
     androidSteps.innerHTML = `
-      <li>先點擊上方「<strong>一鍵複製手機／平板書籤程式碼</strong>」（請直接按按鈕複製，避免手動選取多出空白或符號）。</li>
+      <li>先點擊上方「<strong>複製手機／平板書籤程式碼</strong>」（請直接按按鈕複製，避免手動選取多出空白或符號）。</li>
       <li>在 Chrome 任意網頁點「<strong>加入書籤</strong>」→ 點「<strong>編輯</strong>」。</li>
       <li>名稱改為 <code>匯出 maimai 成績</code>，將「<strong>網址</strong>」欄位清空並貼上 <code>javascript:void(...)</code> 程式碼（若出現「網址無效」，請檢查開頭須為 <code>javascript:</code> 且結尾不可多出反引號或空白）後按完成／返回儲存。</li>
       <li>登入官網（<code>maimaidx-eng.com</code> 或 <code>maimaidx.jp</code>）後，<strong>點擊 Chrome 上方網址列並輸入「<code>匯出 maimai</code>」</strong>，點選下拉出現<strong>帶星號（★）的書籤項目</strong>，畫面頂端 1 秒內跳出白底黑框進度條即代表成功！（注意：無論 Android 或 iPad 版 Chrome，都不能從「書籤清單／管理員」點，必須從網址列搜尋點擊；iPad 建議改用 Safari 書籤列更方便）。</li>
-      <li>抓取完成後點「<strong>一鍵複製 JSON</strong>」或「<strong>下載 JSON 檔</strong>」，切回本頁上方貼上或選檔「點擊匯入」即可。</li>
+      <li>抓取完成後點「<strong>複製 JSON</strong>」或「<strong>下載 JSON 檔</strong>」，切回本頁上方貼上或選檔「點擊匯入」即可。</li>
     `;
     androidCard.append(androidSteps);
 
     mobileTwoCol.append(iosCard, androidCard);
-    mobilePane.append(mobileIntro, bmWrap, mobileTwoCol);
+    mobilePane.append(bmWrap, mobileTwoCol);
 
     // 3B. 電腦版面板
     const desktopPane = createEl('div', 'wf-section');
@@ -248,7 +231,7 @@ export const dataTransferModule = {
       </li>
       <li>
         <strong>貼上一次腳本自動抓完全部成績、最近 50 首與遊玩次數</strong>：
-        點選下方「一鍵複製全難度擷取腳本」按鈕，貼入 Console 並按 Enter。腳本會自動讀取玩家名稱、最近 50 首遊玩紀錄、<code>BASIC</code>～<code>Re:MASTER</code> 全部 5 個難度與<strong>所有有遊玩紀錄歌曲的各譜面遊玩次數</strong>（若已遊玩曲目較多可能需等待數十秒至數分鐘，Console 會即時顯示進度與預估剩餘時間），完成後自動下載 <code>maimaidx-all-scores.json</code>。
+        點選下方「複製全難度擷取腳本」按鈕，貼入 Console 並按 Enter。腳本會自動讀取玩家名稱、最近 50 首遊玩紀錄、<code>BASIC</code>～<code>Re:MASTER</code> 全部 5 個難度與<strong>所有有遊玩紀錄歌曲的各譜面遊玩次數</strong>（若已遊玩曲目較多可能需等待數十秒至數分鐘，Console 會即時顯示進度與預估剩餘時間），完成後自動下載 <code>maimaidx-all-scores.json</code>。
       </li>
       <li>
         <strong>回到本頁一次匯入還原</strong>：
@@ -261,7 +244,7 @@ export const dataTransferModule = {
       createEl(
         'span',
         'wf-field-label',
-        'maimai DX NET 電腦版 Console 全難度擷取腳本（不傳送任何外部請求）'
+        'maimai DX NET 電腦版 Console 全難度擷取腳本'
       )
     );
     const scriptTextarea = document.createElement('textarea');
@@ -271,7 +254,7 @@ export const dataTransferModule = {
     scriptTextarea.value = DESKTOP_CONSOLE_SCRIPT;
 
     const scriptActions = createEl('div', 'wf-actions');
-    const copyScriptBtn = createEl('button', 'wf-button', '一鍵複製全難度擷取腳本');
+    const copyScriptBtn = createEl('button', 'wf-button', '複製全難度擷取腳本');
     copyScriptBtn.type = 'button';
     scriptActions.append(copyScriptBtn);
     scriptWrap.append(scriptTextarea, scriptActions);
@@ -316,35 +299,27 @@ export const dataTransferModule = {
     schemaBody.append(schemaPre);
     schemaDetails.append(schemaBody);
 
-    const securityNote = createEl(
-      'p',
-      'wf-meta wf-notice',
-      '安全提醒：請勿將 SEGA ID 帳號、密碼或登入 Cookie 提供給來源不明的網站。上述電腦腳本與手機書籤皆僅於您本機瀏覽器讀取當頁資料並產出 JSON，不會連線至任何第三方伺服器。'
-    );
+    guideSection.append(guideTabBar, mobilePane, desktopPane, schemaDetails);
 
-    guideSection.append(guideTabBar, mobilePane, desktopPane, schemaDetails, securityNote);
-
-    // 4. 範例測試成績與本機重置
-    const sampleSection = createEl('section', 'wf-section wf-panel');
-    sampleSection.append(
-      createEl('h2', '', '測試資料與本機成績重置'),
+    // 4. 本機成績重置
+    const resetSection = createEl('section', 'wf-section wf-panel');
+    resetSection.append(
+      createEl('h2', '', '本機成績重置'),
       createEl(
         'p',
         'wf-meta',
-        '可一鍵載入 55 筆範例成績（涵蓋舊版與現行版，足以填滿 B35＋B15 並具置換空間），便於立即驗證 Rating 試算與匯出還原流程。'
+        '清除目前瀏覽器 localStorage 內儲存的所有個人成績紀錄，建議清除前先於上方匯出 JSON 備份。'
       )
     );
-    const sampleActions = createEl('div', 'wf-actions');
-    const loadSampleBtn = createEl('button', 'wf-button', '一鍵載入範例測試成績');
-    loadSampleBtn.type = 'button';
+    const resetActions = createEl('div', 'wf-actions');
     const clearScoresBtn = createEl('button', 'wf-button', '清除全部本機成績');
     clearScoresBtn.type = 'button';
-    sampleActions.append(loadSampleBtn, clearScoresBtn);
-    sampleSection.append(sampleActions);
+    resetActions.append(clearScoresBtn);
+    resetSection.append(resetActions);
 
-    // 4. 曲庫快取狀態與階段四自動讀取預留區
-    const cacheSection = createEl('section', 'wf-section wf-panel wf-dashed');
-    cacheSection.append(createEl('h2', '', '曲庫快取狀態與未來擴充插槽'));
+    // 5. 曲庫快取狀態
+    const cacheSection = createEl('section', 'wf-section wf-panel');
+    cacheSection.append(createEl('h2', '', '曲庫快取狀態'));
     const cacheInfo = createEl('p', 'wf-meta', '正在檢查曲庫快取狀態...');
     const cacheActions = createEl('div', 'wf-actions');
     const refreshDxBtn = createEl('button', 'wf-button', '強制重新抓取線上曲庫');
@@ -352,14 +327,9 @@ export const dataTransferModule = {
     const clearCacheBtn = createEl('button', 'wf-button', '清除曲庫 localStorage 快取');
     clearCacheBtn.type = 'button';
     cacheActions.append(refreshDxBtn, clearCacheBtn);
-    const stage4Note = createEl(
-      'p',
-      'wf-meta',
-      '[預留插槽] 階段四「自動讀取成績」功能後續將銜接此處，並輸出相同 JSON 格式寫入 scoresStore。'
-    );
-    cacheSection.append(cacheInfo, cacheActions, stage4Note);
+    cacheSection.append(cacheInfo, cacheActions);
 
-    pageEl.append(header, statusFeedback, twoCol, guideSection, sampleSection, cacheSection);
+    pageEl.append(header, statusFeedback, twoCol, guideSection, resetSection, cacheSection);
     container.appendChild(pageEl);
 
     function setFeedback(text) {
@@ -464,30 +434,6 @@ export const dataTransferModule = {
         scriptTextarea.select();
         document.execCommand('copy');
         setFeedback('已複製電腦版全難度擷取腳本。');
-      }
-    });
-
-    loadSampleBtn.addEventListener('click', async () => {
-      loadSampleBtn.disabled = true;
-      try {
-        if (!dataset) dataset = await dxdataService.load();
-        const settings = settingsStore.getAll();
-        const res = await scoresStore.loadSampleScores({
-          dataset,
-          region: settings.region,
-          currentVersionOverride: settings.currentVersionOverride,
-          b15VersionScope: settings.b15VersionScope,
-        });
-        if (isMounted) {
-          syncCacheView();
-          setFeedback(
-            `已載入 ${res.totalCount} 筆範例測試成績（舊版 ${res.oldCount} 筆、現行版 ${res.newCount} 筆），可前往「Rating 試算」檢視 B50 結果。`
-          );
-        }
-      } catch (error) {
-        if (isMounted) setFeedback(`載入範例成績失敗：${error.message}`);
-      } finally {
-        if (isMounted) loadSampleBtn.disabled = false;
       }
     });
 

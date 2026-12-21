@@ -255,35 +255,58 @@
       const rr = await fetch('/maimai-mobile/record/', { credentials: 'include' });
       if (rr.ok) {
         const rd = new DOMParser().parseFromString(await rr.text(), 'text/html');
-        rd.querySelectorAll('.p_10.t_l.f_0.v_b').forEach((box) => {
-          const top = box.querySelector('.playlog_top_container');
-          if (!top) return;
-          const ds = top.querySelector('img.playlog_diff')?.getAttribute('src') || '';
+        const seenBoxes = new Set();
+        rd.querySelectorAll('.playlog_top_container').forEach((top) => {
+          const box = top.closest('.p_10.t_l.f_0.v_b') || top.parentElement;
+          if (!box || seenBoxes.has(box)) return;
+          seenBoxes.add(box);
+
+          const ds = (top.querySelector('img.playlog_diff')?.getAttribute('src') || '').toLowerCase();
+          const contCls = (
+            box.querySelector('[class*="playlog_"][class*="_container"]:not(.playlog_top_container)')?.className || ''
+          ).toLowerCase();
+          const diffHint = `${ds} ${contCls}`;
           const difficulty =
-            ds.includes('remaster') ? 'remaster' :
-            ds.includes('master') ? 'master' :
-            ds.includes('expert') ? 'expert' :
-            ds.includes('advanced') ? 'advanced' :
-            ds.includes('basic') ? 'basic' :
-            ds.includes('utage') ? 'utage' : '';
-          const spans = [...top.querySelectorAll('.sub_title span')].map((s) => s.textContent.trim());
-          const tm = (spans[0] || '').match(/TRACK\s*0?(\d+)/i);
+            /remaster|re_master/.test(diffHint) ? 'remaster' :
+            diffHint.includes('master') ? 'master' :
+            diffHint.includes('expert') ? 'expert' :
+            diffHint.includes('advanced') ? 'advanced' :
+            diffHint.includes('basic') ? 'basic' :
+            diffHint.includes('utage') ? 'utage' : '';
+
+          const subEl = top.querySelector('.sub_title');
+          const subText = subEl?.textContent || top.textContent || '';
+          const spans = subEl ? [...subEl.querySelectorAll('span')].map((s) => s.textContent.trim()) : [];
+          const tm = subText.match(/TRACK\s*0?(\d+)/i);
           const trackNo = tm ? parseInt(tm[1], 10) : null;
-          const playedAt = spans[1] || '';
+          const dm = subText.match(/(\d{4}\/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})/);
+          const playedAt = dm ? dm[1] : (spans[1] || '');
+
           const tn =
-            box.querySelector('.basic_block .m_5.p_5.p_l_10.f_13') ||
-            box.querySelector('.basic_block .f_13');
+            box.querySelector('.basic_block.m_5.p_5.p_l_10.f_13') ||
+            box.querySelector('.basic_block.f_13') ||
+            box.querySelector('.basic_block') ||
+            box.querySelector('.music_name_block');
           let songId = '';
           if (tn) {
             const cl = tn.cloneNode(true);
             cl.querySelectorAll('span,img,div').forEach((n) => n.remove());
             songId = cl.textContent.trim();
+            if (!songId) {
+              const cl2 = tn.cloneNode(true);
+              cl2.querySelectorAll('.playlog_level_icon,.playlog_utage_kanji,.music_lv_block,img').forEach((n) => n.remove());
+              songId = cl2.textContent.trim();
+            }
           }
-          const achievement = parseFloat(
-            (box.querySelector('.playlog_achievement_txt')?.textContent || '').replace('%', '')
-          );
+          const rawAcc = (box.querySelector('.playlog_achievement_txt')?.textContent || '').replace(/[\s%]/g, '');
+          const achievement = parseFloat(rawAcc);
           if (!songId || !difficulty || Number.isNaN(achievement)) return;
-          const ks = box.querySelector('img.playlog_music_kind_icon')?.getAttribute('src') || '';
+
+          const ks = (
+            box.querySelector('img.playlog_music_kind_icon')?.getAttribute('src') ||
+            box.querySelector('img[src*="music_standard"],img[src*="music_dx"],img[src*="music_utage"]')?.getAttribute('src') ||
+            ''
+          ).toLowerCase();
           const type =
             difficulty === 'utage' || ks.includes('utage') ? 'utage' :
             ks.includes('music_standard') ? 'std' : 'dx';
@@ -296,7 +319,9 @@
             fcStatus: parseFc(imgs),
             trackNo,
             playedAt,
-            isNewRecord: Boolean(box.querySelector('img.playlog_achievement_newrecord')),
+            isNewRecord: Boolean(
+              box.querySelector('img.playlog_achievement_newrecord,.playlog_achievement_newrecord,img[src*="newrecord"]')
+            ),
           });
         });
       }

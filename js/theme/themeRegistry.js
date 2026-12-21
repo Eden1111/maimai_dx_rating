@@ -9,38 +9,33 @@
 
 export const DEFAULT_THEME_ID = 'circle';
 
+/**
+ * 依使用者設定的遊戲版本／區域對應自動主題：
+ * - 日服（jp）   -> MAGiCAL
+ * - 國際服（intl）-> CiRCLE
+ * @param {string} region
+ * @returns {'circle' | 'magical'}
+ */
+export function getThemeIdForRegion(region) {
+  return region === 'jp' ? 'magical' : 'circle';
+}
+
 const BUILTIN_THEMES = [
   {
     id: 'circle',
     name: 'CiRCLE',
-    subtitle: '官方 maimai DX CiRCLE 粉紫星軌風格',
+    subtitle: 'maimai DX CiRCLE（國際服）',
     era: 'CiRCLE',
     swatches: ['#55e5fd', '#ff97ef', '#f93eac', '#0b3871'],
-    badge: '預設',
+    badge: '國際服',
   },
   {
     id: 'magical',
     name: 'MAGiCAL',
-    subtitle: '官方 maimai DX MAGiCAL 翡翠魔法王國風格',
+    subtitle: 'maimai DX MAGiCAL (日服）',
     era: 'MAGiCAL',
-    swatches: ['#3aadee', '#45e7e9', '#41b48f', '#f3497f'],
-    badge: '日版新作',
-  },
-  {
-    id: 'prism',
-    name: 'PRiSM',
-    subtitle: 'PRiSM 冰晶稜鏡水藍風格（多世代切換範例）',
-    era: 'PRiSM',
-    swatches: ['#5ce1ff', '#9b8cff', '#2563eb', '#162c5c'],
-    badge: '世代風格',
-  },
-  {
-    id: 'wireframe',
-    name: '極簡線框',
-    subtitle: '原版黑白灰中性工具箱外觀',
-    era: 'Classic',
-    swatches: ['#ffffff', '#f0f0f0', '#bdbdbd', '#1a1a1a'],
-    badge: '原版',
+    swatches: ['#3aadee', '#45e7e9', '#41b48f', '#1e7342'],
+    badge: '日服',
   },
 ];
 
