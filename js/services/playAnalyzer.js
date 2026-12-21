@@ -185,8 +185,10 @@ export function analyzeFrequentlyPlayed(
 
 /**
  * 3. 偵測可能卡關的譜面：
- *    從最近 50 首中找出「成績在 100.5% 以下，且相比個人最佳成績下滑 >= 0.3%」的譜面，
- *    並優先排序最近重複遊玩次數較高者。
+ *    - 最近 50 首內遊玩次數 >= 2 次
+ *    - 最新一次成績在 100.5% 以下，且相比個人最佳成績下滑 >= 0.3%
+ *    - 若前期先打出較低分數、後期已逐步打上來（最新一次高於最近 50 首先前最高分）則不算卡關；
+ *      除非最後又繼續打出更低（或未超越先前高點）的下滑分數
  */
 export function analyzeStuckCharts(
   recentPlays,
@@ -231,6 +233,21 @@ export function analyzeStuckCharts(
 
   const stuck = [];
   for (const g of groups.values()) {
+    // 條件 1：最近 50 首內必須至少遊玩 2 次
+    if (g.recentCount < 2) continue;
+
+    // g.plays 依最近紀錄「由新到舊」排列：g.plays[0] 為最新一次，g.plays.slice(1) 為先前紀錄
+    const latestAcc = g.plays[0];
+    const prevMaxAcc = Math.max(...g.plays.slice(1));
+    const latestDrop = Math.round((g.bestAchievement - latestAcc) * 10000) / 10000;
+
+    // 條件 2：最新一次必須仍低於 100.5% 且較個人最佳下滑 >= 0.3%（若後面已拉回最佳附近或 SSS+ 則不算卡關）
+    if (latestAcc >= 100.5 || latestDrop < 0.3) continue;
+
+    // 條件 3：若前期先打低分、後面持續打上來（最新一次高於先前所有紀錄）不算卡關；
+    // 只有最後又打出更低或持平於先前高點的分數才算卡關
+    if (latestAcc > prevMaxAcc) continue;
+
     let slumpCount = 0;
     let maxDrop = 0;
     for (const acc of g.plays) {
@@ -243,34 +260,32 @@ export function analyzeStuckCharts(
     const avgRecentAcc = Math.round((g.sumAcc / g.recentCount) * 10000) / 10000;
     const avgDrop = Math.round((g.bestAchievement - avgRecentAcc) * 10000) / 10000;
 
-    // 必須至少有一次符合「< 100.5% 且低於最佳 >= 0.3%」，且平均成績亦 < 100.5% 並低於最佳 >= 0.3%
-    if (slumpCount >= 1 && avgRecentAcc < 100.5 && avgDrop >= 0.3) {
-      stuck.push({
-        key: g.key,
-        songId: g.songId,
-        title: g.title,
-        type: g.type,
-        difficulty: g.difficulty,
-        level: g.level,
-        constant: g.constant,
-        bestAchievement: g.bestAchievement,
-        lifetimePlayCount: g.lifetimePlayCount,
-        recentCount: g.recentCount,
-        slumpCount,
-        avgRecentAcc,
-        latestAcc: g.latestAcc,
-        avgDrop,
-        maxDrop,
-        lastPlayedAt: g.lastPlayedAt,
-        isHighFrequency: g.recentCount >= 2,
-      });
-    }
+    stuck.push({
+      key: g.key,
+      songId: g.songId,
+      title: g.title,
+      type: g.type,
+      difficulty: g.difficulty,
+      level: g.level,
+      constant: g.constant,
+      bestAchievement: g.bestAchievement,
+      lifetimePlayCount: g.lifetimePlayCount,
+      recentCount: g.recentCount,
+      slumpCount,
+      avgRecentAcc,
+      latestAcc,
+      latestDrop,
+      avgDrop,
+      maxDrop,
+      lastPlayedAt: g.lastPlayedAt,
+      isHighFrequency: slumpCount >= 2,
+    });
   }
 
   stuck.sort((a, b) => {
-    if (b.isHighFrequency !== a.isHighFrequency) return b.isHighFrequency ? 1 : -1;
     if (b.slumpCount !== a.slumpCount) return b.slumpCount - a.slumpCount;
     if (b.recentCount !== a.recentCount) return b.recentCount - a.recentCount;
+    if (b.latestDrop !== a.latestDrop) return b.latestDrop - a.latestDrop;
     return b.avgDrop - a.avgDrop;
   });
 
