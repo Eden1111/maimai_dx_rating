@@ -386,14 +386,14 @@ export const songsModule = {
     minConstInput.type = 'number';
     minConstInput.step = '0.1';
     minConstInput.min = '1';
-    minConstInput.max = '15.5';
+    minConstInput.max = '15.0';
     minConstInput.placeholder = '最低';
     minConstInput.className = 'wf-input';
     const maxConstInput = document.createElement('input');
     maxConstInput.type = 'number';
     maxConstInput.step = '0.1';
     maxConstInput.min = '1';
-    maxConstInput.max = '15.5';
+    maxConstInput.max = '15.0';
     maxConstInput.placeholder = '最高';
     maxConstInput.className = 'wf-input';
     constRange.append(minConstInput, createEl('span', '', '～'), maxConstInput);
